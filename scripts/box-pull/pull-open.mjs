@@ -8,12 +8,24 @@
  * committed data/ (promote.sh does that after a human accepts the changelog).
  *
  *   node scripts/box-pull/pull-open.mjs --out data/snapshots/2026-11-12
- *        [--data data] [--engine chromium|webkit] [--headless] [--delay 400]
+ *        [--data data] [--engine chromium|webkit] [--headless] [--delay 2500]
+ *        [--details changed|all] [--refresh-slice 20] [--max-requests 60]
+ *        [--extra-ids <file.json|file.txt|id,id,...>]
+ *
+ * Load policy (2026-12-15): one honest visit per window. The run opens the public
+ * Find Us map page once (its own map response is reused when seen), then reads
+ * detail pages only where something needs checking: new or moved map pins,
+ * baseline ids missing from the map, extra ids (e.g. from @teslacharging posts),
+ * and a small rotating slice for price refresh. Everything else is confirmed from
+ * the map alone. Fixed spacing between requests, a hard request budget, and the
+ * run stops at the first refusal (no retry storm on 403).
  *
  * Box (Linux): headed Chromium under xvfb-run. Headless Chromium and plain curl get
  * Akamai "Access Denied". Mac: --engine webkit (headed) also works.
  *
- * Exit codes: 0 ok, 3 BLOCKED by Akamai (nothing written), 1 other error.
+ * Exit codes: 0 ok, 3 BLOCKED (refused; nothing written), 5 PARTIAL (too many
+ * timeouts or failures; nothing written), 1 other error. (run-weekly.sh adds
+ * 4 SKIPPED when the window guard says an attempt already ran.)
  * A blocked or failed fetch never makes a site look removed: the baseline record is
  * carried forward and listed under _meta.carried_forward / summary.gaps.
  *
@@ -29,7 +41,8 @@ import { parseFindUsPricing, pricingDigest } from "../findus-pricing.mjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "../..");
 const ORIGIN = "https://www.tesla.com";
-const WARM_ID = "486853"; // Gorham, NH — known CUSTOMER_OWNED
+const WARM_ID = "486853"; // Gorham, NH, known CUSTOMER_OWNED (page-shape check when it is detailed)
+const MAP_PAGE = "/findus";
 const EU_KNOWN_OPERATORS = ["EV OTM", "EV Point"];
 const FILES = {
   openUS: "sites.tesla-customer-owned.json",
@@ -39,7 +52,8 @@ const FILES = {
 };
 
 function parseArgs(argv) {
-  const o = { out: null, data: path.join(ROOT, "data"), engine: "chromium", headless: false, delay: 400, fetchTimeout: 30000, retries: 4 };
+  const o = { out: null, data: path.join(ROOT, "data"), engine: "chromium", headless: false, delay: 2500, fetchTimeout: 30000, retries: 2,
+    details: "changed", refreshSlice: 20, maxRequests: 60, extraIds: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--out") o.out = path.resolve(argv[++i]);
@@ -49,9 +63,14 @@ function parseArgs(argv) {
     else if (a === "--delay") o.delay = Number(argv[++i]);
     else if (a === "--fetch-timeout") o.fetchTimeout = Number(argv[++i]);
     else if (a === "--retries") o.retries = Number(argv[++i]);
+    else if (a === "--details") o.details = argv[++i];
+    else if (a === "--refresh-slice") o.refreshSlice = Number(argv[++i]);
+    else if (a === "--max-requests") o.maxRequests = Number(argv[++i]);
+    else if (a === "--extra-ids") o.extraIds = argv[++i];
     else { console.error(`Unknown argument: ${a}`); process.exit(1); }
   }
   if (!o.out) { console.error("--out <snapshot dir> is required"); process.exit(1); }
+  if (!["changed", "all"].includes(o.details)) { console.error("--details must be changed or all"); process.exit(1); }
   return o;
 }
 
@@ -66,8 +85,57 @@ const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 const writeJson = (p, d) => fs.writeFileSync(p, JSON.stringify(d, null, 2) + "\n");
 const sid = (s) => String(s?.findus_id ?? s?.slug ?? "");
 
-function blocked(reason, extra = {}) {
-  const summary = { status: "BLOCKED", reason, pulled_at: new Date().toISOString(), engine: opts.engine, headless: opts.headless, runtime_s: Math.round((Date.now() - t0) / 1000), ...extra };
+// Run facts shared by every summary (OK, BLOCKED, PARTIAL): browser build, request count, refusal details.
+const RUN = { browser: null, requests: 0, refusal: null };
+function readExtraIds(spec) {
+  if (!spec) return [];
+  let raw = spec;
+  if (fs.existsSync(spec)) raw = fs.readFileSync(spec, "utf8");
+  const ids = new Set();
+  // Accept a JSON array of ids/objects, any JSON or text holding findus?location=<id> links, or a comma/newline list.
+  for (const m of raw.matchAll(/findus\?location=(\d+)/g)) ids.add(m[1]);
+  try {
+    const j = JSON.parse(raw);
+    for (const x of Array.isArray(j) ? j : j.ids || []) {
+      const v = typeof x === "object" && x ? x.findus_id ?? x.fid : x; // never x.id (post ids are not findus ids)
+      if (/^\d{1,9}$/.test(String(v))) ids.add(String(v));
+    }
+  } catch {
+    for (const t of raw.split(/[\s,]+/)) if (/^\d{1,9}$/.test(t)) ids.add(t);
+  }
+  return [...ids];
+}
+// Visible "Reference #..." line only. Markup is flattened to text first so a one-line
+// HTML error page cannot leak the rest of the body, cookies, or header values.
+function referenceLine(text) {
+  const plain = String(text || "")
+    .replace(/<script[\s\S]*?<\/script>/gi, "\n")
+    .replace(/<style[\s\S]*?<\/style>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(?:p|div|h1|h2|li|tr|pre)>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#0*160;|&#x0*a0;/gi, " ")
+    .replace(/&#0*35;|&#x0*23;/gi, "#")
+    .replace(/&amp;/gi, "&");
+  const lines = plain.split(/\r?\n/).map((l) => l.replace(/[ \t]+/g, " ").trim()).filter(Boolean);
+  const hit = lines.find((l) => /Reference\s*#/i.test(l));
+  if (!hit) return null;
+  const token = hit.match(/Reference\s*#\s*[0-9a-f.]+/i)?.[0] ?? null;
+  if (!token) return null;
+  if (hit.length > 160 || /cookie|authorization|bearer|set-cookie/i.test(hit)) return token;
+  return hit;
+}
+function refusalInfo(where, url, status, headers, text) {
+  const line = referenceLine(text);
+  const ref = line?.match(/Reference\s*#\s*([0-9a-f.]+)/i)?.[1] ?? null;
+  const pick = {};
+  for (const k of ["server", "date", "content-type", "cache-control", "x-cache", "retry-after"]) if (headers?.[k]) pick[k] = headers[k];
+  log(line ? `Akamai reference line: ${line}` : "Akamai reference line: none visible");
+  return { where, url, status, akamai_reference: ref, akamai_reference_line: line, headers: pick, at: new Date().toISOString() };
+}
+
+function blocked(reason, extra = {}, code = "BLOCKED") {
+  const summary = { status: code, reason, browser: RUN.browser, requests: RUN.requests, refusal: RUN.refusal, pulled_at: new Date().toISOString(), engine: opts.engine, headless: opts.headless, runtime_s: Math.round((Date.now() - t0) / 1000), ...extra };
   writeJson(path.join(opts.out, "pull-summary.json"), summary);
   log(`BLOCKED: ${reason}`);
   return summary;
@@ -84,41 +152,55 @@ async function main() {
   if (!engine) throw new Error(`Unknown engine ${opts.engine}`);
   log(`start engine=${opts.engine} headless=${opts.headless} out=${opts.out}`);
   const browser = await engine.launch({ headless: opts.headless });
+  let pwVersion = null;
+  try { pwVersion = JSON.parse(fs.readFileSync(path.join(path.dirname(process.env.SFB_PLAYWRIGHT || ""), "package.json"), "utf8")).version; } catch {}
+  RUN.browser = { engine: opts.engine, version: browser.version(), playwright: pwVersion, browsers_path: process.env.PLAYWRIGHT_BROWSERS_PATH || "(default cache)" };
+  log(`browser ${JSON.stringify(RUN.browser)}`);
   const page = await browser.newPage({ locale: "en-US" });
   page.setDefaultTimeout(90000);
   try {
-    // 1) Warm-up + block check
-    let warmOk = false; let warmInfo = null;
-    for (let attempt = 1; attempt <= 3 && !warmOk; attempt++) {
-      const resp = await page.goto(`${ORIGIN}/findus/location/supercharger/${WARM_ID}`, { waitUntil: "domcontentloaded", timeout: 90000 }).catch((e) => ({ err: String(e) }));
-      const status = resp?.status?.() ?? 0;
-      const title = await page.title().catch(() => "");
-      const hasNext = await page.evaluate(() => !!document.getElementById("__NEXT_DATA__")).catch(() => false);
-      warmInfo = { attempt, status, title, err: resp?.err || null };
-      log(`warm ${JSON.stringify(warmInfo)} hasNext=${hasNext}`);
-      if (status === 200 && hasNext && !/access denied/i.test(title)) warmOk = true;
-      else await sleep(5000 * attempt);
+    // 1) One visit to the public map page. Single attempt: a refusal ends the run (exit 3).
+    let pageMap = null;
+    page.on("response", async (r) => {
+      if (pageMap || !r.url().includes("/api/findus/get-locations") || r.status() !== 200) return;
+      try { pageMap = await r.json(); } catch {}
+    });
+    RUN.requests++;
+    const resp = await page.goto(ORIGIN + MAP_PAGE, { waitUntil: "domcontentloaded", timeout: 90000 }).catch((e) => ({ err: String(e) }));
+    const status = resp?.status?.() ?? 0;
+    const title = await page.title().catch(() => "");
+    const bodyHead = await page.evaluate(() => document.body?.innerText?.slice(0, 2000) || "").catch(() => "");
+    log(`visit ${MAP_PAGE} status=${status} title=${JSON.stringify(title)}${resp?.err ? " err=" + resp.err : ""}`);
+    if (status !== 200 || isDenied(status, title + " " + bodyHead)) {
+      RUN.refusal = refusalInfo("map page visit", ORIGIN + MAP_PAGE, status, resp?.headers?.() || {}, bodyHead);
+      blocked("map page visit refused (Akamai)"); await browser.close(); process.exit(3);
     }
-    if (!warmOk) { blocked("warm-up page denied (Akamai)", { warm: warmInfo }); await browser.close(); process.exit(3); }
-    const warm = await page.evaluate(() => JSON.parse(document.getElementById("__NEXT_DATA__").textContent).props.pageProps.formattedData.chargerDetails.ownershipType);
-    if (warm !== "CUSTOMER_OWNED") throw new Error(`Warm-up check: ${WARM_ID} ownershipType=${warm}, expected CUSTOMER_OWNED (Tesla page shape changed?)`);
+    // Let the page finish its own map request (no extra request from us when it does)
+    for (let i = 0; i < 20 && !pageMap; i++) await sleep(1000);
 
-    // in-page fetch with timeout
-    const pageFetch = (url) => page.evaluate(async ({ url, ms }) => {
-      try {
-        const r = await fetch(url, { credentials: "include", signal: AbortSignal.timeout(ms) });
-        return { status: r.status, text: await r.text() };
-      } catch (e) { return { status: 0, text: String(e) }; }
-    }, { url, ms: opts.fetchTimeout });
+    // in-page fetch with timeout; counts against the request budget
+    const pageFetch = async (url) => {
+      RUN.requests++;
+      return page.evaluate(async ({ url, ms }) => {
+        try {
+          const r = await fetch(url, { credentials: "include", signal: AbortSignal.timeout(ms) });
+          const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
+          return { status: r.status, text: await r.text(), headers: h };
+        } catch (e) { return { status: 0, text: String(e), headers: {} }; }
+      }, { url, ms: opts.fetchTimeout });
+    };
 
     // 2) Map (one call returns the global pin list)
     let map = null;
-    for (let a = 1; a <= opts.retries; a++) {
-      const r = await pageFetch(`${ORIGIN}/api/findus/get-locations?country=US&view=map`);
+    const pinCount = (m) => { const p = m?.data?.data || m?.data || m; return Array.isArray(p) ? p.length : 0; };
+    if (pageMap && pinCount(pageMap) > 1000) { map = pageMap; log("map: reused the map page's own response"); }
+    for (let a = 1; a <= opts.retries && !map; a++) {
+      const url = `${ORIGIN}/api/findus/get-locations?country=US&view=map`;
+      const r = await pageFetch(url);
       if (r.status === 200) { try { map = JSON.parse(r.text); break; } catch {} }
       log(`map attempt ${a} status=${r.status}`);
-      if (isDenied(r.status, r.text) && a === opts.retries) { blocked("map API denied (Akamai)", { map_status: r.status }); await browser.close(); process.exit(3); }
-      await sleep(4000 * a);
+      if (isDenied(r.status, r.text)) { RUN.refusal = refusalInfo("map data", url, r.status, r.headers, r.text); blocked("map data refused (Akamai)"); await browser.close(); process.exit(3); }
+      await sleep(opts.delay * 2 * a);
     }
     if (!map) throw new Error("map API failed");
     const pins = map?.data?.data || map?.data || map;
@@ -135,32 +217,54 @@ async function main() {
       if (!id || mapCO.has(id)) continue;
       mapCO.set(id, { id, region, types, site_status: l.supercharger_function?.site_status ?? null, title: l.title ?? null, lat: l.latitude, lon: l.longitude });
     }
-    const targets = [...mapCO.values()];
-    log(`map Customer Owned targets US=${targets.filter((t) => t.region === "US").length} EU=${targets.filter((t) => t.region === "EU").length}`);
+    log(`map Customer Owned pins US=${[...mapCO.values()].filter((t) => t.region === "US").length} EU=${[...mapCO.values()].filter((t) => t.region === "EU").length}`);
 
-    // Baseline open ids not on the map CO list still get a detail check
     const base = Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, readJson(path.join(opts.data, f))]));
-    for (const [k, region] of [["openUS", "US"], ["openEU", "EU"]]) {
-      for (const s of base[k].sites) if (!mapCO.has(sid(s))) targets.push({ id: sid(s), region, types: [], site_status: null, title: s.name, notOnMap: true });
+    const baseOpen = new Map();
+    for (const [k, region] of [["openUS", "US"], ["openEU", "EU"]]) for (const s of base[k].sites) baseOpen.set(sid(s), { rec: s, region });
+    const mapOpen = (t) => String(t.site_status || "").toLowerCase() === "open" && !t.types.some((x) => x.includes("coming_soon"));
+
+    // Detail targets. "all" = every map CO pin + baseline (old behaviour). "changed" = only what needs a look.
+    const targets = []; const mapConfirmed = [];
+    for (const t of mapCO.values()) {
+      const b = baseOpen.get(t.id);
+      if (opts.details === "all" || !b || !mapOpen(t)) targets.push(t);
+      else mapConfirmed.push(t);
     }
+    for (const [id, { rec, region }] of baseOpen) if (!mapCO.has(id)) targets.push({ id, region, types: [], site_status: null, title: rec.name, notOnMap: true });
+    // Rotating price/field refresh: the map-confirmed sites whose detail data is oldest
+    if (opts.details === "changed" && opts.refreshSlice > 0) {
+      const age = (t) => baseOpen.get(t.id)?.rec?.findus_pricing?.pulled_at || "";
+      mapConfirmed.sort((a, b) => age(a).localeCompare(age(b)));
+      targets.push(...mapConfirmed.splice(0, opts.refreshSlice));
+    }
+    // Extra ids (e.g. @teslacharging post links): detail-checked and reported; they join the open layer only if the map also lists them open Customer Owned
+    const extraIds = readExtraIds(opts.extraIds).filter((id) => !targets.some((t) => t.id === id) && !mapConfirmed.some((t) => t.id === id));
+    for (const id of extraIds) targets.push({ id, region: null, types: [], site_status: null, title: null, notOnMap: true, extra: true });
+    log(`plan details=${opts.details} detail_targets=${targets.length} (extra ${extraIds.length}) map_confirmed_only=${mapConfirmed.length} budget=${opts.maxRequests}`);
 
     // 3) Detail pages
     const details = new Map();
-    let deniedCount = 0, consecutiveDenied = 0;
+    let deniedCount = 0; const budgetSkipped = [];
     for (const t of targets) {
+      if (RUN.requests >= opts.maxRequests) { budgetSkipped.push(t.id); details.set(t.id, { error: "budget", status: null }); continue; }
       let res = null;
       for (let a = 1; a <= opts.retries; a++) {
-        const r = await pageFetch(`${ORIGIN}/findus/location/supercharger/${encodeURIComponent(t.id)}`);
+        const url = `${ORIGIN}/findus/location/supercharger/${encodeURIComponent(t.id)}`;
+        const r = await pageFetch(url);
         if (r.status === 404) { res = { error: "404", status: 404 }; break; }
-        if (r.status === 0 || isDenied(r.status, r.text)) {
-          if (r.status !== 0) { deniedCount++; consecutiveDenied++; }
-          log(`retry ${t.id} status=${r.status} attempt=${a}`);
-          res = { error: r.status === 0 ? "timeout" : "denied", status: r.status };
-          if (consecutiveDenied >= 12) { blocked("detail pages denied repeatedly (Akamai)", { denied: deniedCount, at_id: t.id }); await browser.close(); process.exit(3); }
-          await sleep(Math.min(30000, 3000 * 2 ** (a - 1)));
+        if (isDenied(r.status, r.text)) {
+          deniedCount++;
+          RUN.refusal = refusalInfo("detail page", url, r.status, r.headers, r.text);
+          blocked("detail page refused (Akamai); stopped at the first refusal", { denied: deniedCount, at_id: t.id, details_done: details.size });
+          await browser.close(); process.exit(3);
+        }
+        if (r.status === 0) {
+          log(`retry ${t.id} timeout attempt=${a}`);
+          res = { error: "timeout", status: 0 };
+          await sleep(opts.delay * 2 * a);
           continue;
         }
-        consecutiveDenied = 0;
         const m = r.text.match(/<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
         if (!m) { res = { error: "no __NEXT_DATA__", status: r.status }; break; }
         let nd; try { nd = JSON.parse(m[1]); } catch { res = { error: "bad json", status: r.status }; break; }
@@ -195,14 +299,18 @@ async function main() {
 
     const failed = targets.filter((t) => ["denied", "timeout"].includes(details.get(t.id)?.error));
     if (failed.length > Math.max(5, targets.length * 0.2)) {
-      blocked(`too many fetch failures (${failed.length}/${targets.length})`, { failed: failed.map((t) => t.id) });
-      process.exit(3);
+      blocked(`too many fetch failures (${failed.length}/${targets.length})`, { failed: failed.map((t) => t.id) }, "PARTIAL");
+      process.exit(5);
     }
+    const okDetails = [...details.values()].filter((d) => d && !d.error);
+    if (okDetails.length && okDetails.every((d) => !d.ownershipType)) throw new Error("No ownershipType on any detail page (Tesla page shape changed?)");
+    const warmD = details.get(WARM_ID);
+    if (warmD && !warmD.error && warmD.ownershipType !== "CUSTOMER_OWNED") log(`NOTE: ${WARM_ID} ownershipType=${warmD.ownershipType}, expected CUSTOMER_OWNED`);
 
     // 4) Build layers
     const pulledAt = new Date().toISOString();
     const tallinnDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Tallinn" }).format(new Date());
-    const summary = { status: "OK", pulled_at: pulledAt, date: tallinnDate, engine: opts.engine, headless: opts.headless, map_pins: pins.length, targets: targets.length, denied_responses: deniedCount, gaps: [], carried_forward: [], removed_from_map: [], moved_to_open: [], eu_other_operators: [] };
+    const summary = { status: "OK", pulled_at: pulledAt, date: tallinnDate, engine: opts.engine, headless: opts.headless, browser: RUN.browser, requests: RUN.requests, details_mode: opts.details, map_pins: pins.length, targets: targets.length, map_confirmed_only: mapConfirmed.length, budget_skipped: budgetSkipped, denied_responses: deniedCount, extra_results: [], gaps: [], carried_forward: [], removed_from_map: [], moved_to_open: [], eu_other_operators: [] };
 
     function toSite(t, d, region, baseRec) {
       const brand = d.brandName || null, host = d.commonSiteName || null;
@@ -259,7 +367,17 @@ async function main() {
     const upcomingBase = new Map([...base.upUS.sites, ...base.upEU.sites].map((s) => [sid(s), s]));
     const out = { US: [], EU: [] };
     const fresh = new Set();
+    for (const t of targets.filter((x) => x.extra)) {
+      const d = details.get(t.id) || {};
+      summary.extra_results.push({ id: t.id, http: d.status ?? null, error: d.error ?? null, ownershipType: d.ownershipType ?? null, name: d.name ?? null, operator: d.brandName ?? null, host: d.commonSiteName ?? null, country: d.country ?? null, note: "extra id: not on the map's open Customer Owned list; reported for review, not added to layers" });
+    }
+    // Map-confirmed sites: still open Customer Owned on the map, detail not re-read this run; baseline record kept as is
+    for (const t of mapConfirmed) {
+      const b = baseOpen.get(t.id);
+      out[b.region].push(b.rec); fresh.add(t.id);
+    }
     for (const t of targets) {
+      if (t.extra) continue;
       const d = details.get(t.id);
       if (!d || d.error || d.ownershipType !== "CUSTOMER_OWNED") continue;
       const isOpen = !t.notOnMap ? String(t.site_status || "").toLowerCase() === "open" && !t.types.some((x) => x.includes("coming_soon")) : true;
@@ -357,7 +475,7 @@ async function main() {
     summary.eu_other_operators = out.EU.filter((s) => !EU_KNOWN_OPERATORS.includes(s.operator)).map((s) => ({ id: sid(s), name: s.name, operator: s.operator, host: s.host }));
     summary.runtime_s = Math.round((Date.now() - t0) / 1000);
     writeJson(path.join(opts.out, "pull-summary.json"), summary);
-    log(`DONE open US=${out.US.length} EU=${out.EU.length} carried=${summary.carried_forward.length} gaps=${summary.gaps.length} priced=${summary.prices.open_sites_with_live_price} in ${summary.runtime_s}s`);
+    log(`DONE open US=${out.US.length} EU=${out.EU.length} map_confirmed=${mapConfirmed.length} carried=${summary.carried_forward.length} gaps=${summary.gaps.length} priced=${summary.prices.open_sites_with_live_price} requests=${RUN.requests} in ${summary.runtime_s}s`);
   } catch (e) {
     await browser.close().catch(() => {});
     throw e;
