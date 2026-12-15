@@ -115,7 +115,7 @@ const NUMERIC_TO_ISO2 = {
 
 const EU_VIEW_W = 975;
 const EU_VIEW_H = 610;
-// Western/Northern Europe framing — fits GB cluster today, ready for continent rollout
+// Western Europe framing. The home view frames the countries that have sites, Great Britain and the Netherlands.
 const euProjection = geoMercator()
   .center([-2, 54])
   .scale(1450)

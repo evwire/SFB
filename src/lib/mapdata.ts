@@ -38,6 +38,11 @@ export type DSite = {
   teslaRate: string | null;
   otherRate: string | null;
   idleFee: string | null;
+  /** One public tariff that is not a Find Us Tesla/other split. Null for Find Us sites. */
+  listedTariff: string | null;
+  tariffNote: string | null;
+  verification: Site["verification"];
+  evidenceGrade: Site["evidenceGrade"];
   currency: string | null;
   url: string;
   articles: { title: string; url: string; image: string | null; date: string | null }[];
@@ -232,6 +237,10 @@ export async function getDashData(): Promise<DashData> {
       teslaRate: rateOf(s, "tesla"),
       otherRate: rateOf(s, "other"),
       idleFee: idleOf(s),
+      listedTariff: s.listedTariff,
+      tariffNote: s.tariffNote,
+      verification: s.verification,
+      evidenceGrade: s.evidenceGrade,
       currency: s.findusPricing?.currency ?? null,
       url: s.sourceUrl,
       articles: [...arts.values()],

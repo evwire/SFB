@@ -1,5 +1,6 @@
 import type { DSite } from "@/lib/mapdata";
 import { US_STATES } from "@/lib/us-states.generated";
+import { countryName } from "@/lib/country-name";
 
 /**
  * The records strip: four facts that update from the same Tesla snapshot data as the map.
@@ -65,6 +66,7 @@ const listNames = (names: string[], max = 3) =>
 export const placeOf = (s: DSite) => s.name.split(" - ")[0].trim() || s.name;
 
 const stateName = (code: string) => US_STATES.find((x) => x.abbr === code)?.name ?? code;
+const areaName = (code: string, region: "us" | "eu") => (region === "eu" ? countryName(code) ?? code : stateName(code));
 
 /** every item that shares the highest score, or nothing when there are no scores */
 function leaders<T>(items: T[], score: (x: T) => number): { top: T[]; best: number } {
@@ -186,9 +188,11 @@ export function computeRecords(regionSites: DSite[], region: "us" | "eu"): Recor
             label: "Largest plans announced",
             num: nf(best),
             unit: best === 1 ? "upcoming site" : "upcoming sites",
-            name: region === "us" ? stateName(top[0][0]) : top[0][0],
+            name: areaName(top[0][0], region),
             detail: tail,
-            hint: "The state with the most upcoming sites. Tesla names no operator and no stall count for upcoming sites",
+            hint: region === "eu"
+              ? "The country with the most upcoming sites. Tesla names no operator and no stall count for upcoming sites"
+              : "The state with the most upcoming sites. Tesla names no operator and no stall count for upcoming sites",
             action: { kind: "state", state: top[0][0] },
             sites: inStates([top[0][0]]),
             viz,
@@ -200,8 +204,10 @@ export function computeRecords(regionSites: DSite[], region: "us" | "eu"): Recor
             num: nf(best),
             unit: "upcoming sites each",
             name: `${top.length} states tie`,
-            detail: listNames(top.map(([st]) => (region === "us" ? stateName(st) : st))),
-            hint: "The states with the most upcoming sites. Tesla names no operator and no stall count for upcoming sites",
+            detail: listNames(top.map(([st]) => areaName(st, region))),
+            hint: region === "eu"
+              ? "The countries with the most upcoming sites. Tesla names no operator and no stall count for upcoming sites"
+              : "The states with the most upcoming sites. Tesla names no operator and no stall count for upcoming sites",
             action: null,
             sites: inStates(top.map(([st]) => st)),
             viz,

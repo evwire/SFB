@@ -6,13 +6,13 @@
     "source": "Tesla Find Us (tesla.com/findus)",
     "official_filter": "ownershipType === \"CUSTOMER_OWNED\" from detail __NEXT_DATA__.props.pageProps.formattedData.chargerDetails.ownershipType",
     "method": "Playwright chromium headed (xvfb) via scripts/box-pull/pull-open.mjs; page.evaluate fetch of findus detail HTML; parse __NEXT_DATA__ ownershipType. Map get-locations Customer Owned pins (US + Europe bbox) are the targets; baseline open ids are re-checked too. Per-site pricing, when Tesla sends it, is parsed from the same detail page __NEXT_DATA__ at props.pageProps.locationData.effectivePricebooks and stored as findus_pricing. It is not the programme-level tesla_fee.",
-    "rule": "Every field is from the Tesla pull. Null/unstated when Tesla did not provide it. Never invent. US dataset is separate and untouched.",
+    "rule": "Every field is from the Tesla pull. Null/unstated when Tesla did not provide it. Never invent. US dataset is separate and untouched. The Netherlands row (verification To Verify) was added 15 Dec 2026 from a Tesla Charging post and supercharge.info. Find Us was not checked. Its tariff is from Tesla's Netherlands open data (NDW feed, 15 Dec 2026), not a Find Us pricebook.",
     "counts": {
-      "sites": 42,
-      "stalls": 238,
-      "open": 42,
+      "sites": 43,
+      "stalls": 246,
+      "open": 43,
       "coming_soon": 0,
-      "countries": 1
+      "countries": 2
     },
     "pricing": {
       "field": "findus_pricing",
@@ -4860,6 +4860,45 @@
         "book_count": 6,
         "capture": "live"
       }
+    },
+    {
+      "slug": "506303",
+      "name": "Biervliet, Netherlands",
+      "operator": "Groen Goud",
+      "host": "Groen Goud",
+      "host_type": null,
+      "address": "Middenweg 13A",
+      "city": "Biervliet",
+      "state": "NL",
+      "country": "NL",
+      "lat": 51.325909,
+      "lng": 3.667903,
+      "coord_precision": "Exact",
+      "stalls": 8,
+      "hardware": "V4 cabinet (per Tesla Charging for Business, quoted by Drive Tesla Canada)",
+      "power_kw": 500,
+      "status": "Operational",
+      "verification": "To Verify",
+      "evidence_grade": "B",
+      "first_confirmed": "2026-11-24",
+      "opened_on": "2026-11-24",
+      "milestone": null,
+      "summary": "Tesla Charging post (24 Nov 2026) announces a Groen Goud Supercharger, Biervliet, Netherlands, 8 stalls. Address, coordinates, host, power and opened date are from supercharge.info. Tesla Find Us was not checked.",
+      "source_url": "https://www.tesla.com/findus/location/supercharger/506303",
+      "unstated": [
+        "findus_pricing",
+        "ownershipType (Find Us not checked)"
+      ],
+      "notes": "supercharge.info name: [Groen Goud] Biervliet, Netherlands; facilityName (host) and address from supercharge.info, community-maintained. Tesla post: \"The first Supercharger for Business site in the Netherlands.\" Drive Tesla Canada quotes Tesla saying it is the first SfB site on the V4 cabinet (500 kW per supercharge.info). Would be the first SfB site in our data outside GB in Europe. zip=4521 PG. Sources: https://x.com/teslacharging/status/2125326942073446853; https://supercharge.info/map?siteID=12485; https://www.tesla.com/findus/location/supercharger/506303; https://driveteslacanada.ca/news/tesla-supercharger-for-business-biervliet/; https://teslanorth.com/2026/11/24/tesla-opens-its-first-supercharger-for-business-site-in-the-netherlands/; https://www.groengoudbiervliet.nl/. Tesla Netherlands open data (NDW feed, 15 Dec 2026) lists owner Groen Goud, operator Tesla, tariff EUR 0.54/kWh. That tariff is not a Find Us pricebook.",
+      "ndw": {
+        "as_of": "2026-12-15",
+        "owner": "Groen Goud",
+        "operator": "Tesla",
+        "tariff_eur_per_kwh": 0.54,
+        "source": "Tesla Netherlands open data (NDW feed)"
+      },
+      "findus_id": "506303",
+      "publish": true
     }
   ]
 }

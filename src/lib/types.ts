@@ -96,6 +96,13 @@ export type Site = {
    * Not programme.economics.tesla_fee.
    */
   findusPricing: FindUsPricing | null;
+  /**
+   * One public tariff when a source gives a single rate and does not split Tesla and other EVs.
+   * Not findusPricing. Null when no such source was recorded.
+   */
+  listedTariff: string | null;
+  /** Where listedTariff came from, shown on the card. Null when there is no listed tariff. */
+  tariffNote: string | null;
   /** Fields the source article did not state. Surfaced in the UI so gaps read as gaps. */
   unstated: string[];
   notes: string | null;

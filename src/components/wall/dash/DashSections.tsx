@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useDash } from "./DashContext";
+import { countryName } from "@/lib/country-name";
 import RecordsPanel from "./RecordsPanel";
 
 const nf = (n: number) => n.toLocaleString("en-US");
@@ -10,7 +11,7 @@ const NS = "not stated";
 type SortKey = "name" | "operator" | "state" | "stalls" | "kw";
 
 function Table() {
-  const { visible, select, data } = useDash();
+  const { visible, select, data, f } = useDash();
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<{ k: SortKey; d: 1 | -1 }>({ k: "stalls", d: -1 });
   const [n, setN] = useState(15);
@@ -48,7 +49,7 @@ function Table() {
               {th("name", "Site")}
               {th("operator", "Operator")}
               <th scope="col">Host</th>
-              {th("state", "State")}
+              {th("state", f.region === "eu" ? "Country" : "State")}
               {th("stalls", "Stalls")}
               {th("kw", "kW")}
               <th scope="col">Tesla rate</th>
@@ -66,10 +67,10 @@ function Table() {
                 </td>
                 <td>{s.operator ?? NS}</td>
                 <td>{s.host ?? NS}</td>
-                <td>{s.state === "US" ? NS : s.state}</td>
+                <td>{s.state === "US" ? NS : f.region === "eu" ? countryName(s.state) ?? s.state : s.state}</td>
                 <td>{s.stalls ?? NS}</td>
                 <td>{s.kw ?? NS}</td>
-                <td>{s.teslaRate ?? NS}</td>
+                <td title={s.teslaRate ? undefined : s.tariffNote ?? undefined}>{s.teslaRate ?? s.listedTariff ?? NS}</td>
                 <td>
                   {s.articles[0] ? (
                     <a href={s.articles[0].url} target="_blank" rel="noopener">

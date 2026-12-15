@@ -6,6 +6,7 @@ import { computeRecords, placeOf, rateRange, type RecAction, type RecordCard } f
 import { US_STATES } from "@/lib/us-states.generated";
 import { opHref } from "@/lib/slug";
 import { EUROPE_COUNTRIES } from "@/lib/europe-countries.generated";
+import { countryName } from "@/lib/country-name";
 import { FRANCIS } from "@/lib/opcolor";
 import type { DSite } from "@/lib/mapdata";
 
@@ -484,7 +485,7 @@ function Changes({ eu, jump }: { eu: boolean; jump: ReturnType<typeof useJump> }
                   <circle cx={s.x} cy={s.y} r={38} className="pt" />
                 </svg>
               ) : (
-                <span className="cc">{c.state === "GB" ? "UK" : c.state ?? c.region}</span>
+                <span className="cc">{c.state === "GB" ? "UK" : countryName(c.state) ?? c.state ?? c.region}</span>
               )}
             </span>
             <span className="t">
