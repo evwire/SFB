@@ -468,9 +468,11 @@ function Changes({ eu, jump }: { eu: boolean; jump: ReturnType<typeof useJump> }
     <div className="rb-chg">
       {rows.map((c) => {
         const s = byId.get(c.id);
-        const photo = s?.photos[0]?.src;
+        const shot = s?.photos[0];
+        const photo = shot?.thumb ?? shot?.src;
         return (
-          <button type="button" key={c.id + c.kind} className="r" onClick={() => s && jump({ kind: "goto", id: c.id })} disabled={!s} title="Show on the map">
+          <div className="r" key={c.id + c.kind}>
+          <button type="button" className="r-go" onClick={() => s && jump({ kind: "goto", id: c.id })} disabled={!s} title="Show on the map">
             <span className="th" aria-hidden="true">
               {photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -491,6 +493,12 @@ function Changes({ eu, jump }: { eu: boolean; jump: ReturnType<typeof useJump> }
             </span>
             <span className="tag"><i aria-hidden="true" />{KIND[c.kind] ?? "Changed"}</span>
           </button>
+          {shot?.creditHref && (
+            <a className="rb-credit" href={shot.creditHref} target="_blank" rel="noopener noreferrer">
+              Photo: {shot.credit}
+            </a>
+          )}
+          </div>
         );
       })}
       {!rows.length && <p className="rb-none">Nothing new here on Tesla&apos;s map since the last check.</p>}

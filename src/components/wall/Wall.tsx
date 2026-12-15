@@ -681,7 +681,7 @@ export default function Wall({
                   style={{ objectPosition: p.focus }}
                 />
                 <span className="w-tile-name">{p.name}</span>
-                <span className="w-tile-credit">Photo: {p.credit}</span>
+                <span className={p.creditHref ? "w-tile-credit source" : "w-tile-credit"}>Photo: {p.credit}</span>
               </a>
             ))
           )}

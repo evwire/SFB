@@ -252,7 +252,7 @@ export default function MapView() {
           <g className="dz-pins">
             {order.map((site, i) => {
               const sel = selected?.id === site.id;
-              const photo = site.phase === "open" && site.region === "us" ? site.photos[0] : undefined;
+              const photo = site.phase === "open" ? site.photos[0] : undefined;
               const r = photo ? photoPx / 2 : pinPx(site);
               const rv = px(r) * (sel ? 1.25 : 1);
               const byOp = f.colorBy === "operator";
@@ -296,7 +296,7 @@ export default function MapView() {
                       </clipPath>
                       <circle r={rv + px(3)} fill={col} className="pin-ring" />
                       <image
-                        href={photo.src}
+                        href={photo.thumb ?? photo.src}
                         x={-rv}
                         y={-rv}
                         width={rv * 2}

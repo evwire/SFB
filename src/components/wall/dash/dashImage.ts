@@ -8,8 +8,8 @@ import type { Theme } from "@/lib/svgcard";
 
 export const SITE_HOST = "sfb.evwire.com";
 
-/** The photo a site's pin shows, on the page and in the picture: open US sites with a photo, same rule as MapView. */
-export const photoOf = (s: DSite): string | null => (s.phase === "open" && s.region === "us" ? s.photos[0]?.src ?? null : null);
+/** The photo a site's pin shows, on the page and in the picture: any open site with a photo, same rule as MapView. */
+export const photoOf = (s: DSite): string | null => (s.phase === "open" ? s.photos[0]?.thumb ?? s.photos[0]?.src ?? null : null);
 
 /** Everything the dashboard picture needs, read from the dashboard's own state so the two cannot disagree. */
 export function buildDashImage(d: ReturnType<typeof useDash>, theme: Theme, photo: (s: DSite) => string | null, uid?: string): DashImage {

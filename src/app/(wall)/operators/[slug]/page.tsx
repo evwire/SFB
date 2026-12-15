@@ -4,6 +4,7 @@ import { getDashData } from "@/lib/mapdata";
 import { getProfiles, profileBySlug, seoTitle, seoDescription, profileJsonLd, shapesIn, rangeText, fmtDay, SITE, FRANCIS, type Profile } from "@/lib/operators";
 import { OpTop, OpFoot, Avatar, ArrowIcon, PlayIcon } from "@/components/profiles/OpChrome";
 import SitesMap, { HeroMap } from "@/components/profiles/SitesMap";
+import { PhotoCredit } from "@/components/PhotoCredit";
 
 export const revalidate = 300;
 export const dynamicParams = false;
@@ -176,7 +177,9 @@ export default async function Page({ params }: { params: { slug: string } }) {
             <figure className="op-hv">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photo.src} alt={photo.alt} style={{ objectPosition: photo.focus }} width={photo.w} height={photo.h} />
-              <figcaption>Photo: {photo.credit}</figcaption>
+              <figcaption>
+                <PhotoCredit credit={photo.credit} href={photo.creditHref} />
+              </figcaption>
               {pull && (
                 <blockquote>
                   <p>“{pull.text}”</p>
@@ -264,7 +267,9 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 <figure key={ph.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={ph.src} alt={ph.alt} width={ph.w} height={ph.h} loading="lazy" style={{ objectPosition: ph.focus }} />
-                  <figcaption>Photo: {ph.credit}</figcaption>
+                  <figcaption>
+                    <PhotoCredit credit={ph.credit} href={ph.creditHref} />
+                  </figcaption>
                 </figure>
               ))}
             </div>
