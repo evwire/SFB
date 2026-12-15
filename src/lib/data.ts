@@ -88,6 +88,11 @@ function ndwTariffOf(s: object): { listedTariff: string | null; tariffNote: stri
   };
 }
 
+function sourceNoteOf(s: object): string | null {
+  const value = (s as { source_note?: string | null }).source_note;
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
 function fromSeed(s: SeedSite): Site {
   const { x, y } = projectUs(s.lat, s.lng);
   return {
@@ -119,6 +124,7 @@ function fromSeed(s: SeedSite): Site {
     sourceUrl: s.source_url,
     findusPricing: findusPricingOf(s),
     ...ndwTariffOf(s),
+    sourceNote: sourceNoteOf(s),
     unstated: s.unstated ?? [],
     notes: s.notes ?? null,
     publish: !(s.notes ?? "").includes("UNPUBLISHED DRAFT"),
@@ -156,6 +162,7 @@ function fromTeslaUs(s: TeslaUsSite): Site {
     sourceUrl: s.source_url,
     findusPricing: findusPricingOf(s),
     ...ndwTariffOf(s),
+    sourceNote: sourceNoteOf(s),
     unstated: s.unstated ?? [],
     notes: s.notes ?? null,
     publish: s.publish !== false,
@@ -194,6 +201,7 @@ function fromTeslaEu(s: TeslaEuSite): Site {
     sourceUrl: s.source_url,
     findusPricing: findusPricingOf(s),
     ...ndwTariffOf(s),
+    sourceNote: sourceNoteOf(s),
     unstated: s.unstated ?? [],
     notes: s.notes ?? null,
     publish: s.publish !== false,
@@ -262,6 +270,7 @@ function fromTeslaUpcomingUs(s: TeslaUpcomingSite): Site {
     sourceUrl: s.source_url,
     findusPricing: findusPricingOf(s),
     ...ndwTariffOf(s),
+    sourceNote: sourceNoteOf(s),
     unstated: s.unstated ?? [],
     notes: s.notes ?? null,
     publish: s.publish !== false,
@@ -300,6 +309,7 @@ function fromTeslaUpcomingEu(s: UpcomingRawSite): Site {
     sourceUrl: s.source_url,
     findusPricing: findusPricingOf(s),
     ...ndwTariffOf(s),
+    sourceNote: sourceNoteOf(s),
     unstated: s.unstated ?? [],
     notes: s.notes ?? null,
     publish: s.publish !== false,
@@ -353,6 +363,7 @@ function fromAirtable(r: AirtableRecord): Site | null {
     findusPricing: null,
     listedTariff: null,
     tariffNote: null,
+    sourceNote: null,
     unstated: (str("Unstated") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
     notes: str("Notes"),
     publish: f["Publish"] === true,

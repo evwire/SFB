@@ -43,6 +43,7 @@ export type DSite = {
   tariffNote: string | null;
   verification: Site["verification"];
   evidenceGrade: Site["evidenceGrade"];
+  sourceNote: string | null;
   currency: string | null;
   url: string;
   articles: { title: string; url: string; image: string | null; date: string | null }[];
@@ -241,6 +242,7 @@ export async function getDashData(): Promise<DashData> {
       tariffNote: s.tariffNote,
       verification: s.verification,
       evidenceGrade: s.evidenceGrade,
+      sourceNote: s.sourceNote,
       currency: s.findusPricing?.currency ?? null,
       url: s.sourceUrl,
       articles: [...arts.values()],

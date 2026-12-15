@@ -16,7 +16,7 @@ import { countryName } from "./country-name";
 export const SITE = "https://sfb.evwire.com";
 export const FRANCIS = "Francis Energy";
 
-export type OpSite = Pick<DSite, "id" | "name" | "host" | "city" | "state" | "country" | "stalls" | "kw" | "teslaRate" | "otherRate" | "idleFee" | "listedTariff" | "url" | "x" | "y" | "address"> & { n: number };
+export type OpSite = Pick<DSite, "id" | "name" | "host" | "city" | "state" | "country" | "stalls" | "kw" | "teslaRate" | "otherRate" | "idleFee" | "listedTariff" | "sourceNote" | "url" | "x" | "y" | "address"> & { n: number };
 export type OpStory = SArticle & { quotes: { text: string; speaker: string | null; excerpt: boolean }[] };
 export type Range = { lo: number; hi: number; cur: string | null } | null;
 export type Profile = {
@@ -32,6 +32,8 @@ export type Profile = {
   facts: { sites: number; stalls: number; kw: number | null; tesla: Range; other: Range; idle: string | null; listedTariff: string | null } | null;
   /** Open sites whose Find Us page was not checked. */
   toVerify: number;
+  /** Set when every site on the page shares one To Verify source note. */
+  sourceNote: string | null;
   stories: OpStory[]; // oldest first
   quotes: number;
   photos: DPhoto[];
@@ -121,7 +123,7 @@ export function getProfiles(dash: DashData): Profile[] {
     const sorted = [...raw].sort((a, b) => (b.stalls ?? 0) - (a.stalls ?? 0) || a.name.localeCompare(b.name));
     const sites: OpSite[] = sorted.map((s, i) => ({
       n: i + 1, id: s.id, name: s.name, host: s.host && s.host !== s.operator ? s.host : null, city: s.city, state: s.state, country: s.country,
-      stalls: s.stalls, kw: s.kw, teslaRate: s.teslaRate, otherRate: s.otherRate, idleFee: s.idleFee, listedTariff: s.listedTariff, url: s.url, x: s.x, y: s.y, address: s.address,
+      stalls: s.stalls, kw: s.kw, teslaRate: s.teslaRate, otherRate: s.otherRate, idleFee: s.idleFee, listedTariff: s.listedTariff, sourceNote: s.sourceNote, url: s.url, x: s.x, y: s.y, address: s.address,
     }));
     const st = stops.filter((s) => !s.chapter && s.siteIds.some((id) => ids.has(id)));
     const lead = st.find((s) => ids.has(s.siteIds[0]));
@@ -139,6 +141,10 @@ export function getProfiles(dash: DashData): Profile[] {
       alias,
       kind: "tesla",
       toVerify: raw.filter((s) => s.verification === "To Verify").length,
+      sourceNote: (() => {
+        const notes = [...new Set(raw.map((s) => s.sourceNote).filter((n): n is string => Boolean(n)))];
+        return raw.length > 0 && raw.every((s) => s.verification === "To Verify") && notes.length === 1 ? notes[0] : null;
+      })(),
       region,
       sites,
       states,
@@ -168,7 +174,7 @@ export function getProfiles(dash: DashData): Profile[] {
     const stories = storyOf([s]);
     list.push({
       slug: opSlug(s.label), name: s.label, alias: null, kind: "story", region: null, sites: [], states: [], places: "", hosts: [],
-      facts: null, toVerify: 0, stories, quotes: stories.reduce((a, x) => a + x.quotes.length, 0), photos: s.photos, stack: s.key, related: [], vb: null,
+      facts: null, toVerify: 0, sourceNote: null, stories, quotes: stories.reduce((a, x) => a + x.quotes.length, 0), photos: s.photos, stack: s.key, related: [], vb: null,
     });
   }
 
@@ -222,7 +228,8 @@ export function seoDescription(p: Profile, asOf: string) {
   if (!p.facts) return `What ${p.name} has said about Tesla Supercharger for Business, in its own words, from ${plural(p.stories.length, "EVwire story", "EVwire stories")}. Tesla's map lists no open site under this name (as of ${asOf}).`;
   const nm = p.alias ? `${p.name} (${p.alias})` : p.name;
   if (p.toVerify > 0 && p.toVerify === p.facts.sites) {
-    return `${nm}: ${plural(p.facts.sites, "Supercharger for Business site")} with ${plural(p.facts.stalls, "stall")} in ${p.places}. Added from a Tesla Charging post and supercharge.info. Tesla Find Us was not checked (as of ${asOf}).${st}`;
+    const src = p.sourceNote ?? "Added from a Tesla Charging post and supercharge.info. Tesla Find Us was not checked";
+    return `${nm}: ${plural(p.facts.sites, "Supercharger for Business site")} with ${plural(p.facts.stalls, "stall")} in ${p.places}. ${src} (as of ${asOf}).${st}`;
   }
   const extra = p.toVerify > 0 ? ` ${plural(p.toVerify, "site")} added later ${p.toVerify === 1 ? "is" : "are"} still to verify, because Find Us was not checked.` : "";
   return `Tesla's map lists ${p.name} as the operator of ${plural(p.facts.sites, "customer-owned Supercharger site")} with ${plural(p.facts.stalls, "stall")} in ${p.places} (as of ${asOf}).${extra}${st}`;

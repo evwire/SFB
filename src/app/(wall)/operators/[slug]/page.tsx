@@ -100,7 +100,7 @@ function Facts({ p, asOf }: { p: Profile; asOf: string }) {
       <p className="op-src">
         {p.toVerify > 0 && p.toVerify === f.sites ? (
           <span>
-            Source: a Tesla Charging post and supercharge.info. Find Us was not checked.
+            {p.sourceNote ?? "Source: a Tesla Charging post and supercharge.info. Find Us was not checked."}
             {f.listedTariff ? " The tariff is not a Find Us pricebook." : ""}
           </span>
         ) : (

@@ -301,7 +301,7 @@ function Panel({ s }: { s: DSite }) {
         {missing.length > 0 && <p className="dz-fine">Not stated by Tesla: {missing.join(", ")}.</p>}
         {s.verification === "To Verify" && (
           <p className="dz-note">
-            Evidence grade {s.evidenceGrade}. Tesla Find Us was not checked. Address, coordinates, host, power and opened date are from supercharge.info.
+            Evidence grade {s.evidenceGrade}. {s.sourceNote ?? "Tesla Find Us was not checked. Address, coordinates, host, power and opened date are from supercharge.info."}
             {s.tariffNote ? ` ${s.tariffNote}` : ""}
           </p>
         )}
@@ -444,7 +444,7 @@ export function DashFrame() {
             <p className="dz-asof">
               Source: Tesla, open sites as of {asOf}; upcoming as of {data.asOf.upcoming}.
               {toVerify > 0 &&
-                ` ${toVerify} open ${toVerify === 1 ? "site is" : "sites are"} marked To Verify: added from a Tesla Charging post and supercharge.info, and Find Us was not checked.`}
+                ` ${toVerify} open ${toVerify === 1 ? "site is" : "sites are"} marked To Verify. Tesla Find Us was not checked for them.`}
             </p>
             <DownloadButton />
           </div>
