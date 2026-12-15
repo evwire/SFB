@@ -5,6 +5,7 @@ import { attachCoverage } from "./coverage";
 import { article, allArticles, type WallPhoto, type WallArticle } from "./wall";
 import type { ChangeItem, Site } from "./types";
 import photosJson from "../../data/wall/photos.json";
+import { teslaPhotos } from "./tesla-photos";
 import hostTypesJson from "../../data/wall/host-types.json";
 import wrapsJson from "../../data/wall/wraps.json";
 import changesJson from "../../data/latest-changes.json";
@@ -15,7 +16,7 @@ import changesJson from "../../data/latest-changes.json";
  * and the UI says "not stated".
  */
 
-export type DPhoto = Pick<WallPhoto, "id" | "src" | "w" | "h" | "focus" | "alt" | "credit" | "url" | "wrap" | "name">;
+export type DPhoto = Pick<WallPhoto, "id" | "src" | "thumb" | "w" | "h" | "focus" | "alt" | "credit" | "creditHref" | "url" | "wrap" | "name">;
 
 export type DSite = {
   id: string;
@@ -169,6 +170,25 @@ export async function getDashData(): Promise<DashData> {
     const list = photosBySite.get(sid) ?? [];
     list.push({ id, src: `/wall/p${id}.webp`, ...raw });
     photosBySite.set(sid, list);
+  }
+  for (const p of teslaPhotos) {
+    if (!/^\d+$/.test(p.siteId)) continue;
+    const list = photosBySite.get(p.siteId) ?? [];
+    list.push({
+      id: p.id,
+      src: p.src,
+      thumb: p.thumb,
+      w: p.w,
+      h: p.h,
+      focus: p.focus,
+      alt: p.alt,
+      credit: p.credit,
+      creditHref: p.creditHref,
+      url: p.url,
+      wrap: p.wrap,
+      name: p.name,
+    });
+    photosBySite.set(p.siteId, list);
   }
   for (const [sid, list] of photosBySite) {
     const cover = COVER[sid];

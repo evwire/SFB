@@ -46,7 +46,7 @@ export default function Heroes({
   asOf: string;
   lensWorld: ReactNode;
 }) {
-  const sub = `${openSites} open sites and ${operators} operators on Tesla's map. These are real photos from our reporting.`;
+  const sub = `${openSites} open sites and ${operators} operators on Tesla's map. These are real photos from our reporting and from Tesla.`;
   return (
     <div className="w-hero">
       {/* A: giant type straight on a dimmed, desaturated wall */}
@@ -105,7 +105,7 @@ export default function Heroes({
                 Anyone can now own a Tesla Supercharger. <em>Meet the first owners.</em>
               </h1>
               <p>
-                Gas stations, a jeweller, a car dealer, a coffee truck, a city. Real photos from our reporting, sorted
+                Gas stations, a jeweller, a car dealer, a coffee truck, a city. Real photos from our reporting and from Tesla, sorted
                 by who hosts them as you scroll.
               </p>
               <div className="c-links">

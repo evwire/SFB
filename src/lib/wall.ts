@@ -2,6 +2,7 @@ import "server-only";
 import { getRegionalSiteData } from "./data";
 import type { Site } from "./types";
 import photosJson from "../../data/wall/photos.json";
+import { teslaPhotos } from "./tesla-photos";
 import articlesJson from "../../data/wall/articles.json";
 import hostTypesJson from "../../data/wall/host-types.json";
 import seed from "../../data/sites.seed.json";
@@ -9,7 +10,8 @@ import seed from "../../data/sites.seed.json";
 /**
  * Data for the wall lander. Every number is computed here from the committed Tesla Find Us
  * snapshots (the same files the map reads). The photo and article lists are curated from our
- * published EVwire stories; nothing here is generated or invented.
+ * published EVwire stories, plus Tesla's own site photos on the groups those sites already
+ * belong to. Nothing here is generated or invented.
  */
 
 /** image: our own beehiiv post cover (og:image of the article), saved in public/stories. */
@@ -18,11 +20,14 @@ export type WallArticle = { n: number; date: string; title: string; url: string;
 export type WallPhoto = {
   id: number;
   src: string;
+  thumb?: string;
   w: number;
   h: number;
   focus: string;
   alt: string;
   credit: string;
+  /** Set when the credit itself links somewhere, for Tesla photos the source post. */
+  creditHref?: string;
   url: string;
   wrap: boolean;
   name: string;
@@ -245,6 +250,28 @@ export async function getWallData(): Promise<WallData> {
         : arts.map((a) => ({ text: SHORT[a.n] ?? a.title, url: a.url }));
     return { key: g.key, label: g.label, where: g.where, facts, links, photos: g.photos.map(mkPhoto) };
   });
+
+  // Tesla photos join a group only when that site is already on the wall. Other matched sites
+  // show their photos on the site card and the map pin, not as extra tiles in this first screen.
+  for (const g of groups) {
+    for (const p of teslaPhotos) {
+      if (p.wallGroup !== g.key) continue;
+      g.photos.push({
+        id: p.id,
+        src: p.src,
+        thumb: p.thumb,
+        w: p.w,
+        h: p.h,
+        focus: p.focus,
+        alt: p.alt,
+        credit: p.credit,
+        creditHref: p.creditHref,
+        url: p.url,
+        wrap: false,
+        name: p.name,
+      });
+    }
+  }
 
   const cards: SiteCard[] = CARDS.map((c) => {
     const sites = c.ids.map((i) => byId.get(i)).filter((s): s is Site => Boolean(s));

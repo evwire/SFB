@@ -100,8 +100,18 @@ html.dark .w-brand i { background: var(--signal-bright); box-shadow: 0 0 12px rg
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 .w-tile:hover .w-tile-credit, .w-tile:focus-visible .w-tile-credit { opacity: 1; }
+.w-tile-credit.source {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 12px);
+  opacity: var(--ln, 1);
+  white-space: normal;
+  text-overflow: clip;
+  font-size: 8.5px;
+  line-height: 1.25;
+}
 .w-lab-credit { display: none; margin-top: 8px; font: 400 11px/15px var(--sans); color: var(--faint); }
-@media (hover: none) and (pointer: coarse) { .w-lab-credit { display: block; } .w-tile-credit { display: none; } }
+@media (hover: none) and (pointer: coarse) { .w-lab-credit { display: block; } .w-tile-credit { display: none; } .w-tile-credit.source { display: block; } }
 
 .w-lab { position: absolute; pointer-events: none; opacity: 0; visibility: hidden; }
 .w-lab h2 { font: 650 var(--lf, 44px)/0.96 var(--disp); letter-spacing: -0.04em; }

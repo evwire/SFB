@@ -10,6 +10,7 @@ import { FRANCIS, OTHER_COLOR, UNKNOWN_COLOR } from "@/lib/opcolor";
 import { US_STATES } from "@/lib/us-states.generated";
 import { opHref } from "@/lib/slug";
 import type { DSite } from "@/lib/mapdata";
+import { PhotoCredit } from "@/components/PhotoCredit";
 
 const nf = (n: number) => n.toLocaleString("en-US");
 const NS = "not stated";
@@ -255,7 +256,7 @@ function Panel({ s }: { s: DSite }) {
               </figure>
             ))}
           </div>
-          <span className="dz-credit">Photo: {s.photos[Math.min(pi, s.photos.length - 1)].credit}</span>
+          <PhotoCredit className="dz-credit" credit={s.photos[Math.min(pi, s.photos.length - 1)].credit} href={s.photos[Math.min(pi, s.photos.length - 1)].creditHref} />
           {s.photos.length > 1 && <span className="dz-count">{pi + 1} / {s.photos.length}</span>}
           </div>
           {s.photos.length > 1 && (
@@ -263,7 +264,7 @@ function Panel({ s }: { s: DSite }) {
               {s.photos.map((p, i) => (
                 <button key={p.id} type="button" aria-pressed={i === pi} aria-label={`Photo ${i + 1} of ${s.photos.length}`} onClick={() => go(i)}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.src} alt="" style={{ objectPosition: p.focus }} />
+                  <img src={p.thumb ?? p.src} alt="" style={{ objectPosition: p.focus }} />
                 </button>
               ))}
             </div>

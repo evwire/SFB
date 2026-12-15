@@ -6,7 +6,7 @@ import { getProfiles, FRANCIS } from "./operators";
 /** What the Stories tab needs, all serialisable: one stack per host/operator plus the two chapters and the links. */
 export type StackQuote = { text: string; speaker: string | null; excerpt: boolean; date: string; n: number; url: string };
 export type StackArticle = { n: number; title: string; url: string; date: string; cover: string | null };
-export type StackPhoto = { src: string; alt: string; focus: string; credit: string };
+export type StackPhoto = { src: string; alt: string; focus: string; credit: string; creditHref?: string };
 export type StackFacts = { stalls: number | null; kw: number | null; tesla: string | null; other: string | null; operator: string | null; host: string | null; url: string };
 export type Stack = {
   key: string;
@@ -45,7 +45,7 @@ export function getStackPayload(dash: DashData): StackPayload {
         place: site ? [site.city, site.region === "us" ? site.state : null].filter(Boolean).join(", ") : null,
         state: site?.state ?? null,
         xy: site && site.region === "us" ? [site.x, site.y] : null,
-        photos: photos.map((p) => ({ src: p.src, alt: p.alt, focus: p.focus, credit: p.credit })),
+        photos: photos.map((p) => ({ src: p.src, alt: p.alt, focus: p.focus, credit: p.credit, creditHref: p.creditHref })),
         quotes: s.quotes.map((q) => ({ text: q.text, speaker: q.speaker, excerpt: q.excerpt, date: q.date, n: q.n, url: q.url })),
         articles: s.articles,
         facts: site ? { stalls: site.stalls, kw: site.kw, tesla: site.teslaRate, other: site.otherRate, operator: site.operator, host: site.host && site.host !== site.operator ? site.host : null, url: site.url } : null,

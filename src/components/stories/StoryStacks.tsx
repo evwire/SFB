@@ -3,11 +3,40 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { US_STATES } from "@/lib/us-states.generated";
 import type { Stack, StackPayload } from "@/lib/stacks";
+import { PhotoCredit } from "@/components/PhotoCredit";
 
 /* ---------- slides ---------- */
 
 type Slide = { type: "quote"; q: number } | { type: "facts" } | { type: "map" } | { type: "photos" } | { type: "read" };
 const KIND: Record<Slide["type"], string> = { quote: "Quote", facts: "Facts", map: "Where", photos: "Photos", read: "Read" };
+
+function PhotoCredits({ photos }: { photos: Stack["photos"] }) {
+  const seen = new Set<string>();
+  const uniq = photos.filter((p) => {
+    const k = `${p.credit}\n${p.creditHref ?? ""}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  if (uniq.length === 1) return <PhotoCredit className="ss-credit dark" credit={uniq[0].credit} href={uniq[0].creditHref} />;
+  return (
+    <span className="ss-credit dark">
+      Photos:{" "}
+      {uniq.map((p, i) => (
+        <span key={p.creditHref ?? p.credit}>
+          {i > 0 ? "; " : null}
+          {p.creditHref ? (
+            <a href={p.creditHref} target="_blank" rel="noopener noreferrer">
+              {p.credit}
+            </a>
+          ) : (
+            p.credit
+          )}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 /** Only slides the data backs: every quote, then Tesla's facts, the map, the photos, and the articles. */
 export function slidesFor(s: Stack): Slide[] {
@@ -146,7 +175,7 @@ export function SlideView({ s, sl, n, k, all, onGo, decorative = false }: { s: S
                 Read the article <Arrow />
               </a>
             </p>
-            {photo && <span className="ss-credit">Photo: {photo.credit}</span>}
+            {photo && <PhotoCredit className="ss-credit" credit={photo.credit} href={photo.creditHref} />}
           </div>
         </div>
       </div>
@@ -257,7 +286,7 @@ export function SlideView({ s, sl, n, k, all, onGo, decorative = false }: { s: S
             <Bars n={n} k={k} />
             <Header s={s} kind={KIND.photos} light={false} />
           </div>
-          <span className="ss-credit dark">Photos: {[...new Set(s.photos.slice(0, 5).map((p) => p.credit))].join("; ")}</span>
+          <PhotoCredits photos={s.photos.slice(0, 5)} />
         </div>
       </div>
     );

@@ -8,6 +8,7 @@ import ChartsTab from "@/components/wall/ChartsTab";
 import { buildCharts } from "@/lib/charts";
 import { getChecks } from "@/lib/chart-history";
 import { getDashData, PHOTO_SITE } from "@/lib/mapdata";
+import { teslaFlightSites } from "@/lib/tesla-photos";
 import { makeOpColor } from "@/lib/opcolor";
 import { getWallData } from "@/lib/wall";
 import { jsonLd } from "@/lib/jsonld";
@@ -33,7 +34,7 @@ export default async function Page() {
   const color = makeOpColor(dash.operatorOrder);
   const charts = buildCharts(dash, getChecks());
   const siteById = new Map(dash.sites.filter((x) => x.region === "us" && x.phase === "open").map((x) => [x.id, x]));
-  const flights = Object.entries(PHOTO_SITE).flatMap(([pid, sid]) => {
+  const flights = Object.entries({ ...PHOTO_SITE, ...teslaFlightSites }).flatMap(([pid, sid]) => {
     const site = siteById.get(sid);
     if (!site) return [];
     return [{ photoId: Number(pid), siteId: sid, x: site.x, y: site.y, color: "#1b9152", cover: site.photos[0]?.id === Number(pid) }];
