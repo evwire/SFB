@@ -103,6 +103,8 @@ export type Site = {
   listedTariff: string | null;
   /** Where listedTariff came from, shown on the card. Null when there is no listed tariff. */
   tariffNote: string | null;
+  /** Shown on To Verify cards instead of the supercharge.info sentence. Null uses that sentence. */
+  sourceNote: string | null;
   /** Fields the source article did not state. Surfaced in the UI so gaps read as gaps. */
   unstated: string[];
   notes: string | null;

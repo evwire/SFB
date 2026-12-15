@@ -21,7 +21,7 @@ function siteLine(s: DSite): string {
   if (s.kw) bits.push(`up to ${nf(s.kw)} kW`);
   if (s.teslaRate) bits.push(`Tesla owners pay ${s.teslaRate}`);
   else if (s.listedTariff) bits.push(`listed tariff ${s.listedTariff}, not a Find Us pricebook`);
-  if (s.verification === "To Verify") bits.push("Tesla Find Us was not checked");
+  if (s.verification === "To Verify") bits.push(s.sourceNote ?? "Tesla Find Us was not checked");
   const story = s.articles[0] ? ` EVwire story: ${s.articles[0].url}` : "";
   return `- ${s.name}${bits.length ? `: ${bits.join(", ")}.` : "."}${story}`;
 }
@@ -76,7 +76,7 @@ export async function GET() {
   L.push("## How to read these numbers");
   L.push("");
   L.push(
-    "Every site below is a customer-owned Supercharger. Most are on Tesla's public map: a business or a network owns the site, Tesla supplies the hardware and runs the network. Sites marked to verify were added from a Tesla Charging post and supercharge.info, because Find Us could not be checked. Tesla publishes no official list of Supercharger for Business sites, so treat these counts as a floor, not a total. Rates are the energy price per kWh Tesla lists for Tesla owners on Find Us; some sites price by time of day, shown as a range. A single tariff from Tesla's Netherlands open data is labeled as such and is not a Find Us pricebook."
+    "Every site below is a customer-owned Supercharger. Most are on Tesla's public map: a business or a network owns the site, Tesla supplies the hardware and runs the network. Sites marked to verify were not re-checked on Tesla Find Us. Some were added from a Tesla Charging post and supercharge.info, and some from the DOE AFDC registry. Tesla publishes no official list of Supercharger for Business sites, so treat these counts as a floor, not a total. Rates are the energy price per kWh Tesla lists for Tesla owners on Find Us; some sites price by time of day, shown as a range. A single tariff from Tesla's Netherlands open data is labeled as such and is not a Find Us pricebook."
   );
   L.push("");
   L.push(...region("United States", "states", pick("us", "open"), pick("us", "upcoming"), d.asOf.us, d.asOf.upcoming));
