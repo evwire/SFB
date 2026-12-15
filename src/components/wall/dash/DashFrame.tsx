@@ -12,9 +12,9 @@ import { countryName } from "@/lib/country-name";
 import { opHref } from "@/lib/slug";
 import type { DSite } from "@/lib/mapdata";
 import { PhotoCredit } from "@/components/PhotoCredit";
+import { readerSource } from "@/lib/reader-source";
 
 const nf = (n: number) => n.toLocaleString("en-US");
-const NS = "not stated";
 
 /** CSS variables that place the sliding selection thumb under the chosen segment. */
 const thumb = (i: number, n: number) => ({ ["--i" as string]: Math.max(0, i), ["--n" as string]: n }) as React.CSSProperties;
@@ -93,7 +93,7 @@ function Rail({ onClose }: { onClose?: () => void }) {
   const ops = data.operatorOrder.filter((o) => regionSites.some((s) => s.operator === o && s.phase === "open"));
   const top = ops.slice(0, 5);
   const count = (o: string) => regionSites.filter((s) => s.operator === o && s.phase === "open").length;
-  const areaLabel = (a: string) => (f.region === "eu" ? countryName(a) ?? a : a === "US" ? "State not stated" : US_STATES.find((x) => x.abbr === a)?.name ?? a);
+  const areaLabel = (a: string) => (f.region === "eu" ? countryName(a) ?? a : a === "US" ? "No state" : US_STATES.find((x) => x.abbr === a)?.name ?? a);
   const states = [...new Set(regionSites.map((s) => s.state))].sort((a, b) => areaLabel(a).localeCompare(areaLabel(b)));
   const toggleOp = (o: string) => set({ operators: f.operators.includes(o) ? f.operators.filter((x) => x !== o) : [...f.operators, o] });
   const hosts = data.hostTypes;
@@ -202,7 +202,6 @@ function Fact({ k, v }: { k: string; v: React.ReactNode }) {
 
 function Panel({ s }: { s: DSite }) {
   const { select, color, data, since } = useDash();
-  const ht = data.hostTypes.find((h) => h.key === s.hostType)?.label;
   const [pi, setPi] = useState(0);
   const [more, setMore] = useState(false);
   const track = useRef<HTMLDivElement>(null);
@@ -229,8 +228,9 @@ function Panel({ s }: { s: DSite }) {
   };
   const open = s.phase === "open";
   const opened = shortDate(s.openedOn);
+  const asOf = s.region === "eu" ? data.asOf.eu : data.asOf.us;
   const rateFacts: [string, React.ReactNode | null][] = s.listedTariff
-    ? [["Tariff", s.listedTariff]]
+    ? [["Price", s.listedTariff]]
     : [
         ["Tesla rate", s.teslaRate],
         ["Other EVs", s.otherRate],
@@ -240,12 +240,10 @@ function Panel({ s }: { s: DSite }) {
     ["Power", s.kw != null ? `${s.kw} kW` : null],
     ...rateFacts,
     ["Idle fee", s.idleFee],
-    ["Host", s.host],
-    ...(open && s.region === "us" ? [["Host type", ht ?? null] as [string, React.ReactNode | null]] : []),
+    ["Host", s.host && s.host !== s.operator ? s.host : null],
     [open ? "Opened" : "Status", open ? opened : s.badge],
   ];
   const have = facts.filter(([, v]) => v != null && v !== "");
-  const missing = facts.filter(([k, v]) => (v == null || v === "") && k !== "Idle fee").map(([k]) => k.toLowerCase());
   const shown = more ? s.articles : s.articles.slice(0, 2);
   return (
     <div className="dz-panel-in" key={s.id}>
@@ -277,39 +275,32 @@ function Panel({ s }: { s: DSite }) {
             </div>
           )}
         </div>
-      ) : (
-        <div className="dz-nophoto">No photo of this site yet</div>
-      )}
+      ) : null}
       <div className="dz-body">
         <div className="dz-ptags">
-          <span className="dz-tag" style={{ ["--c" as string]: color(s.operator) }}>
-            {s.operator ?? "Operator not stated"}
-          </span>
+          {s.operator && (
+            <span className="dz-tag" style={{ ["--c" as string]: color(s.operator) }}>
+              {s.operator}
+            </span>
+          )}
           <span className={`dz-tag status ${open ? "open" : "up"}`}>{open ? "Open" : s.badge ?? "Upcoming"}</span>
-          {s.verification === "To Verify" && <span className="dz-tag plain">To Verify</span>}
           {s.change && <span className="dz-tag new">{changeText[s.change] ?? "New"}</span>}
           {s.wrapKind === "art" && <span className="dz-tag plain">Art wrap</span>}
           {s.wrapKind === "brand" && <span className="dz-tag plain">Logo wrap</span>}
         </div>
         <h3>{s.name}</h3>
-        <p className="dz-place">{place || NS}</p>
+        {place && <p className="dz-place">{place}</p>}
         <dl className="dz-facts">
           {have.map(([k, v]) => (
             <Fact key={k} k={k} v={v} />
           ))}
         </dl>
-        {missing.length > 0 && <p className="dz-fine">Not stated by Tesla: {missing.join(", ")}.</p>}
-        {s.verification === "To Verify" && (
-          <p className="dz-note">
-            Evidence grade {s.evidenceGrade}. {s.sourceNote ?? "Tesla Find Us was not checked. Address, coordinates, host, power and opened date are from supercharge.info."}
-            {s.tariffNote ? ` ${s.tariffNote}` : ""}
-          </p>
-        )}
-        {s.operator === FRANCIS && <p className="dz-note">One of the Francis Energy sites, a single network with many sites on the map.</p>}
+        <p className="dz-fine">{readerSource(s, asOf)}</p>
+        {s.operator === FRANCIS && <p className="dz-note">One of the Francis Energy sites.</p>}
 
-        <h4 className="dz-sec">Read on EVwire</h4>
-        {s.articles.length ? (
+        {s.articles.length > 0 && (
           <>
+            <h4 className="dz-sec">Read on EVwire</h4>
             <ul className="dz-arts">
               {shown.map((a) => (
                 <li key={a.url}>
@@ -334,8 +325,6 @@ function Panel({ s }: { s: DSite }) {
               </button>
             )}
           </>
-        ) : (
-          <p className="dz-fine">EVwire has not written about this site yet.</p>
         )}
         {s.operator && s.phase === "open" && (
           <a className="dz-oplink" href={opHref(s.operator)}>
@@ -398,7 +387,7 @@ function Legend() {
           {ops.none > 0 && (
             <span>
               <em className="dz-sw" style={{ background: UNKNOWN_COLOR }} />
-              Operator not stated <small>{ops.none}</small>
+              No operator <small>{ops.none}</small>
             </span>
           )}
         </p>
@@ -426,7 +415,6 @@ export function DashFrame() {
     return () => window.removeEventListener("keydown", onKey);
   }, [sheet, selected, select]);
   const asOf = f.region === "eu" ? data.asOf.eu : data.asOf.us;
-  const toVerify = data.sites.filter((s) => s.region === f.region && s.phase === "open" && s.verification === "To Verify").length;
   return (
     <div className="dz" data-landed="0" data-panel={selected ? "1" : "0"}>
       <div className="dz-grid">
@@ -442,9 +430,7 @@ export function DashFrame() {
           <Legend />
           <div className="dz-foot">
             <p className="dz-asof">
-              Source: Tesla, open sites as of {asOf}; upcoming as of {data.asOf.upcoming}.
-              {toVerify > 0 &&
-                ` ${toVerify} open ${toVerify === 1 ? "site is" : "sites are"} marked To Verify. Tesla Find Us was not checked for them.`}
+              Source: Tesla, {asOf}.
             </p>
             <DownloadButton />
           </div>
@@ -460,7 +446,6 @@ export function DashFrame() {
           ) : (
             <div className="dz-empty">
               <b>Click a pin</b>
-              <p>Photo, operator, host, stalls, power, Tesla rate and our story, for any site on the map.</p>
             </div>
           )}
         </aside>

@@ -13,7 +13,7 @@ export function jsonLd(d: DashData, title: string, description: string): string 
       "@type": "Dataset",
       "@id": `${SITE}/#dataset`,
       name: "Customer-owned Tesla Superchargers (Supercharger for Business)",
-      description: `${open("us")} open US sites, ${open("eu")} open European sites and ${upcoming} upcoming sites. Most are as Tesla's public map lists them. Sites marked to verify were not re-checked on Tesla Find Us. Tesla publishes no official list, so treat the counts as a floor.`,
+      description: `${open("us")} open US sites, ${open("eu")} open European sites and ${upcoming} upcoming sites.`,
       url: SITE,
       creator: org,
       publisher: org,

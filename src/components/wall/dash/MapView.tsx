@@ -346,8 +346,7 @@ export default function MapView() {
         <div className="dz-tip" style={{ left: tip.x, top: tip.y }}>
           <b>{tip.s.name}</b>
           <span>
-            {tip.s.operator ?? "Operator not stated"}
-            {tip.s.phase === "open" ? (tip.s.stalls != null ? ` · ${tip.s.stalls} stalls` : " · stalls not stated") : ` · ${tip.s.badge ?? "upcoming"}`}
+            {[tip.s.operator, tip.s.phase === "open" ? (tip.s.stalls != null ? `${tip.s.stalls} stalls` : null) : tip.s.badge ?? "Upcoming"].filter(Boolean).join(" · ")}
           </span>
         </div>
       )}

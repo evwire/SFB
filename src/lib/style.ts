@@ -15,7 +15,7 @@ export const STATUS_STYLE: Record<SiteStatus, { color: string; glyph: string; la
   Planned: { color: "var(--violet)", glyph: "○", label: "Planned" },
   "At risk": { color: "var(--amber)", glyph: "▲", label: "At risk" },
   Closed: { color: "var(--faint)", glyph: "×", label: "Closed" },
-  Unknown: { color: "var(--faint)", glyph: "?", label: "Status not stated" },
+  Unknown: { color: "var(--faint)", glyph: "?", label: "Unknown" },
 };
 
 export const STATUS_ORDER: SiteStatus[] = [
@@ -76,7 +76,7 @@ export function pinRadius(stalls: number | null): number {
 }
 
 export function fmtDate(iso: string | null): string {
-  if (!iso) return "not stated";
+  if (!iso) return "";
   const d = new Date(iso + (iso.length === 10 ? "T00:00:00Z" : ""));
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

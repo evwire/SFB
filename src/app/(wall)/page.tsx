@@ -19,7 +19,7 @@ export const revalidate = 300;
 
 const TITLE = "Anyone can now own a Tesla Supercharger. Meet the first owners.";
 const DESCRIPTION =
-  "Customer-owned Tesla Superchargers in the US and Europe, open and upcoming, mostly as Tesla's map lists them. A few sites are still to verify. Who hosts and builds them, what drivers pay, with real photos and the stories behind them.";
+  "Customer-owned Tesla Superchargers in the US and Europe, open and upcoming. Who hosts them, what drivers pay, with photos and the stories behind them.";
 
 export const metadata: Metadata = {
   title: TITLE,

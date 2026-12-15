@@ -489,7 +489,7 @@ function Changes({ eu, jump }: { eu: boolean; jump: ReturnType<typeof useJump> }
               )}
             </span>
             <span className="t">
-              <b>{s ? placeOf(s) : c.name ?? "Name not stated"}</b>
+              <b>{s ? placeOf(s) : c.name ?? "Site"}</b>
               <small>{[c.operator, c.stalls != null ? `${nf(c.stalls)} stalls` : null].filter(Boolean).join(" · ")}</small>
             </span>
             <span className="tag"><i aria-hidden="true" />{KIND[c.kind] ?? "Changed"}</span>

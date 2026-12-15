@@ -225,14 +225,12 @@ export function seoTitle(p: Profile) {
 }
 export function seoDescription(p: Profile, asOf: string) {
   const st = p.stories.length ? ` ${plural(p.stories.length, "EVwire story", "EVwire stories")}.` : "";
-  if (!p.facts) return `What ${p.name} has said about Tesla Supercharger for Business, in its own words, from ${plural(p.stories.length, "EVwire story", "EVwire stories")}. Tesla's map lists no open site under this name (as of ${asOf}).`;
+  if (!p.facts) return `${p.name} in EVwire stories on Supercharger for Business. No open sites under this name.`;
   const nm = p.alias ? `${p.name} (${p.alias})` : p.name;
   if (p.toVerify > 0 && p.toVerify === p.facts.sites) {
-    const src = p.sourceNote ?? "Added from a Tesla Charging post and supercharge.info. Tesla Find Us was not checked";
-    return `${nm}: ${plural(p.facts.sites, "Supercharger for Business site")} with ${plural(p.facts.stalls, "stall")} in ${p.places}. ${src} (as of ${asOf}).${st}`;
+    return `${nm}: ${plural(p.facts.sites, "Supercharger for Business site")} with ${plural(p.facts.stalls, "stall")} in ${p.places} (as of ${asOf}).${st}`;
   }
-  const extra = p.toVerify > 0 ? ` ${plural(p.toVerify, "site")} added later ${p.toVerify === 1 ? "is" : "are"} still to verify, because Find Us was not checked.` : "";
-  return `Tesla's map lists ${p.name} as the operator of ${plural(p.facts.sites, "customer-owned Supercharger site")} with ${plural(p.facts.stalls, "stall")} in ${p.places} (as of ${asOf}).${extra}${st}`;
+  return `${p.name}: ${plural(p.facts.sites, "Supercharger for Business site")} with ${plural(p.facts.stalls, "stall")} in ${p.places} (as of ${asOf}).${st}`;
 }
 export function llmsLine(p: Profile) {
   const url = `${SITE}/operators/${p.slug}`;
@@ -243,8 +241,7 @@ export function llmsLine(p: Profile) {
   if (f.kw) bits.push(`up to ${f.kw} kW`);
   if (f.tesla) bits.push(`Tesla owners pay ${rangeText(f.tesla)}/kWh`);
   if (f.other) bits.push(`other EVs ${rangeText(f.other)}/kWh`);
-  if (f.listedTariff && !f.tesla) bits.push(`listed tariff ${f.listedTariff}, not a Find Us pricebook`);
-  if (p.toVerify) bits.push(`${plural(p.toVerify, "site")} still to verify, Find Us not checked`);
+  if (f.listedTariff && !f.tesla) bits.push(f.listedTariff);
   return `- [${nm}](${url}): ${bits.join(", ")}. ${p.places}.${p.stories.length ? ` EVwire stories: ${p.stories.map((s) => s.url).join(", ")}` : ""}`;
 }
 export function profileJsonLd(p: Profile, dateModified: string): string {

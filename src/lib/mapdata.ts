@@ -285,7 +285,7 @@ export async function getDashData(): Promise<DashData> {
   const fmt = (iso: string | undefined) =>
     iso
       ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Athens" }).format(new Date(iso))
-      : "date not stated";
+      : "";
 
   return {
     sites,

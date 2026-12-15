@@ -61,7 +61,7 @@ export default function DashCard() {
     <figure className="dz-chart dz-chart-wide" id="chart-dashboard">
       <div className="art dz-dashart" dangerouslySetInnerHTML={{ __html: svg }} />
       <figcaption>
-        <span>The dashboard as you have it now: {d.visible.length.toLocaleString("en-US")} sites on the map. Change the filters on the Dashboard tab and this follows.</span>
+        <span>{d.visible.length.toLocaleString("en-US")} sites on the map.</span>
         <button type="button" className="dz-dl" onClick={download} disabled={busy} aria-label="Download PNG of the dashboard picture">
           <DownloadIcon />
           {busy ? "Preparing…" : "Download PNG"}

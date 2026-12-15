@@ -13,7 +13,7 @@ function withCoverage(data: SiteData, articles: Awaited<ReturnType<typeof getCov
 }
 
 export default async function Page() {
-  const { us, europe, usUpcoming, europeUpcoming, sciCompare } = await getRegionalSiteData();
+  const { us, europe, usUpcoming, europeUpcoming } = await getRegionalSiteData();
   const feed = await getFeed(12);
   const coverage = await getCoverageArticles();
 
@@ -29,7 +29,7 @@ export default async function Page() {
     "@graph": [
       {
         "@type": "Dataset",
-        name: "Tesla customer-owned Superchargers — US & Europe",
+        name: "Tesla customer-owned Superchargers, US and Europe",
         description:
           "Open Superchargers Tesla lists as customer-owned, plus upcoming third-party Superchargers Tesla marks as coming soon.",
         creator: { "@type": "Organization", name: "EVwire", url: "https://evwire.com" },
@@ -71,7 +71,6 @@ export default async function Page() {
         europe={europeCovered}
         usUpcoming={usUpcomingCovered}
         europeUpcoming={europeUpcomingCovered}
-        sciCompare={sciCompare}
         feed={feed}
         changes={latestChanges as unknown as LatestChanges}
         coverageNote={{

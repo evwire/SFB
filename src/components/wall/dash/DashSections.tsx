@@ -6,7 +6,6 @@ import { countryName } from "@/lib/country-name";
 import RecordsPanel from "./RecordsPanel";
 
 const nf = (n: number) => n.toLocaleString("en-US");
-const NS = "not stated";
 
 type SortKey = "name" | "operator" | "state" | "stalls" | "kw";
 
@@ -65,12 +64,12 @@ function Table() {
                   </button>
                   {s.phase === "upcoming" && <small> {s.badge ?? "upcoming"}</small>}
                 </td>
-                <td>{s.operator ?? NS}</td>
-                <td>{s.host ?? NS}</td>
-                <td>{s.state === "US" ? NS : f.region === "eu" ? countryName(s.state) ?? s.state : s.state}</td>
-                <td>{s.stalls ?? NS}</td>
-                <td>{s.kw ?? NS}</td>
-                <td title={s.teslaRate ? undefined : s.tariffNote ?? undefined}>{s.teslaRate ?? s.listedTariff ?? NS}</td>
+                <td>{s.operator ?? ""}</td>
+                <td>{s.host ?? ""}</td>
+                <td>{s.state === "US" ? "" : f.region === "eu" ? countryName(s.state) ?? s.state : s.state}</td>
+                <td>{s.stalls ?? ""}</td>
+                <td>{s.kw ?? ""}</td>
+                <td>{s.teslaRate ?? s.listedTariff ?? ""}</td>
                 <td>
                   {s.articles[0] ? (
                     <a href={s.articles[0].url} target="_blank" rel="noopener">
@@ -95,9 +94,7 @@ function Table() {
           Show 25 more of {nf(rows.length - n)}
         </button>
       )}
-      <p className="dz-fine">
-        Source: Tesla ({data.asOf.us}). Counts and fields are as Tesla lists them. Opening dates are {NS} on Tesla&apos;s map, so we do not show them. Tesla publishes no official list of Supercharger for Business sites, so treat these as a floor.
-      </p>
+      <p className="dz-fine">Source: Tesla, {data.asOf.us}.</p>
     </section>
   );
 }

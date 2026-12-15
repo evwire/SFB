@@ -17,7 +17,7 @@ function bubbleRadius(count: number, maxCount: number): number {
 /** Plain-English size headline for an operator card, derived from their sites. */
 function operatorHeadline(row: SizeRow): string {
   const live = row.cells.filter((c) => c.count > 0);
-  if (live.length === 0) return "Stall count not stated";
+  if (live.length === 0) return "";
   if (live.length === 1) {
     const only = live[0]!;
     if (row.totalSites === 1) return `One ${only.stalls}-stall site`;
@@ -123,7 +123,7 @@ export default function SiteSizeOverview({ data }: { data: SizeOverview }) {
         <p className="size-answer-sub">{story.subline}</p>
 
         <div className="size-stat-tiles">
-          {story.tiles.map((tile) => (
+          {story.tiles.filter((tile) => tile.label && tile.value && tile.value !== "—").map((tile) => (
             <div key={tile.label} className="size-stat-tile">
               <div className="stat-value">{tile.value}</div>
               <div className="stat-label">{tile.label}</div>
@@ -193,7 +193,7 @@ export default function SiteSizeOverview({ data }: { data: SizeOverview }) {
                 ) : null}
                 <h4 className="size-op-card-name">{row.label}</h4>
               </div>
-              <p className="size-op-card-headline">{operatorHeadline(row)}</p>
+              {operatorHeadline(row) && <p className="size-op-card-headline">{operatorHeadline(row)}</p>}
               <p className="size-op-card-sub mono">{cardSubline(row)}</p>
             </article>
           ))}

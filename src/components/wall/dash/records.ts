@@ -100,7 +100,7 @@ export function computeRecords(regionSites: DSite[], region: "us" | "eu"): Recor
             num: nf(best),
             unit: best === 1 ? "stall" : "stalls",
             name: placeOf(top[0]),
-            detail: top[0].operator ? `Run by ${top[0].operator}` : "Operator not stated",
+            detail: top[0].operator ? `Run by ${top[0].operator}` : "",
             hint: "The open site with the most stalls",
             action: { kind: "site", id: top[0].id },
             sites: [top[0].id],
@@ -146,7 +146,7 @@ export function computeRecords(regionSites: DSite[], region: "us" | "eu"): Recor
             num: nf(best),
             unit: best === 1 ? "stall" : "stalls",
             name: top[0].op,
-            detail: `at ${plural(top[0].sites, "open site")}${top[0].unknown ? `, ${nf(top[0].unknown)} not stated` : ""}`,
+            detail: `at ${plural(top[0].sites, "open site")}`,
             hint: "The operator with the most stalls across its open sites",
             action: { kind: "operators", ops: [top[0].op] },
             sites: opSites([top[0].op]),
@@ -274,13 +274,13 @@ function priceRecords(open: DSite[]): RecordCard[] {
         num: money(value),
         unit: "/kWh",
         name: placeOf(s),
-        detail: `${s.operator ?? "Operator not stated"}, ${r.lo === r.hi ? "one rate listed" : `lists ${money(r.lo)} to ${money(r.hi)}`}`,
+        detail: [s.operator, r.lo === r.hi ? "one rate" : `${money(r.lo)} to ${money(r.hi)}`].filter(Boolean).join(", "),
         hint,
         action: { kind: "site", id: s.id },
         sites: [s.id],
       };
     }
-    const ops = [...new Set(top.map((x) => x.s.operator ?? "Operator not stated"))];
+    const ops = [...new Set(top.map((x) => x.s.operator).filter((o): o is string => Boolean(o)))];
     return {
       key: kind,
       group: "price",

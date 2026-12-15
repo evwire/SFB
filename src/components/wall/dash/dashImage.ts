@@ -15,7 +15,7 @@ export const photoOf = (s: DSite): string | null => (s.phase === "open" ? s.phot
 export function buildDashImage(d: ReturnType<typeof useDash>, theme: Theme, photo: (s: DSite) => string | null, uid?: string): DashImage {
   const { f, data, visible, kpi, color, viewRef, since, regionSites, phaseCounts, active } = d;
   const eu = f.region === "eu";
-  const stateName = (a: string) => (a === "US" ? "State not stated" : US_STATES.find((x) => x.abbr === a)?.name ?? a);
+  const stateName = (a: string) => (a === "US" ? "No state" : US_STATES.find((x) => x.abbr === a)?.name ?? a);
   const ops = data.operatorOrder.filter((o) => regionSites.some((s) => s.operator === o && s.phase === "open"));
   const count = (o: string) => regionSites.filter((s) => s.operator === o && s.phase === "open").length;
   const shown = [...f.operators.filter((o) => ops.includes(o)), ...ops.filter((o) => !f.operators.includes(o))].slice(0, 5);

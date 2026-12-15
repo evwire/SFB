@@ -43,13 +43,12 @@ export default function Dashboard({
   const knownStalls = sfb.filter((s) => s.stalls != null);
   const stallSum = knownStalls.reduce((a, s) => a + (s.stalls ?? 0), 0);
   const states = new Set(sfb.map((s) => s.state));
-  const missingStalls = sfb.length - knownStalls.length;
   const isTesla = source === "tesla";
 
   const byOperator = Object.values(
     operatorSites.reduce<Record<string, { operator: string; sites: number; stalls: number; unknown: number; open: number }>>(
       (acc, s) => {
-        const k = s.operator ?? "Brand not stated";
+        const k = s.operator ?? "No operator";
         acc[k] ??= { operator: k, sites: 0, stalls: 0, unknown: 0, open: 0 };
         acc[k].sites += 1;
         if (s.stalls == null) acc[k].unknown += 1;
@@ -105,20 +104,14 @@ export default function Dashboard({
         <Stat
           value={fmtNum(stallSum)}
           label="stalls"
-          note={
-            missingStalls > 0
-              ? `${missingStalls} site${missingStalls > 1 ? "s" : ""} with no stated count`
-              : isTesla
-                ? "from Tesla"
-                : "all sites counted"
-          }
+          note={isTesla ? "from Tesla" : ""}
         />
         <Stat
           value={
             phase === "upcoming"
               ? "n/a"
               : String(
-                  byOperator.filter((o) => o.operator !== "Brand not stated").length || byOperator.length
+                  byOperator.filter((o) => o.operator !== "No operator").length || byOperator.length
                 )
           }
           label={
@@ -144,7 +137,7 @@ export default function Dashboard({
         <section className="dash-panel glass">
           <h3>Who owns the most sites</h3>
           <p className="panel-sub mono">
-            {isTesla ? "By operator name from Tesla" : "Sites in EVwire coverage, by operator"}
+            Sites by operator
           </p>
           <ul className="bars">
             {byOperator.map((o) => (
@@ -154,7 +147,6 @@ export default function Dashboard({
                   <span className="mono">
                     {o.sites} site{o.sites > 1 ? "s" : ""}
                     {o.stalls > 0 && ` · ${o.stalls} stalls`}
-                    {o.unknown > 0 && ` · ${o.unknown} unc.`}
                   </span>
                 </div>
                 <div className="bar-track">
@@ -236,39 +228,8 @@ export default function Dashboard({
           ))}
       </div>
 
-      {(phase === "upcoming" || phase === "both") && coverage && !coverage.complete && coverage.honesty_banner && (
-        <p className="dash-disclaimer warn-banner" role="status">
-          <strong>Coverage incomplete:</strong> {coverage.honesty_banner}. Customer Owned counts are
-          lower bounds until gaps are classified.
-        </p>
-      )}
       <p className="dash-disclaimer">
-        {isTesla ? (
-          phase === "both" ? (
-            <>
-              Combined {regionLabel} open and upcoming customer-owned Superchargers from Tesla.
-              Solid pins / open rows have operators; upcoming sites do not until they open.
-            </>
-          ) : phase === "upcoming" ? (
-            <>
-              These are {regionLabel} coming-soon Superchargers Tesla marks as third-party owned.
-              Operator names aren&rsquo;t available until a site opens — we don&rsquo;t invent them.
-              Open customer-owned sites are under the Open toggle.
-            </>
-          ) : (
-          <>
-            These numbers are the {regionLabel} Superchargers Tesla lists as customer-owned and
-            open. Coming-soon sites are under the Upcoming toggle. Operator names come from Tesla,
-            not independently verified legal names.
-          </>
-          )
-        ) : (
-          <>
-            These numbers describe <strong>EVwire&rsquo;s coverage of the programme</strong>, not
-            the programme itself. Tesla does not publish a site list, so a site we have not written
-            about does not appear here. Treat the totals as a floor.
-          </>
-        )}
+        {phase === "upcoming" ? `${regionLabel} sites still being built.` : `${regionLabel} sites Tesla lists as open.`}
       </p>
     </div>
   );

@@ -4,7 +4,8 @@ import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import FindUsPricingBlock from "@/components/FindUsPricing";
 import { countryName } from "@/lib/country-name";
-import { STATUS_STYLE, STATUS_ORDER, COVERED_STYLE, pinRadius, fmtDate, humaniseUnstated, humanisePublicCopy } from "@/lib/style";
+import { readerSource } from "@/lib/reader-source";
+import { STATUS_STYLE, STATUS_ORDER, COVERED_STYLE, pinRadius, fmtDate } from "@/lib/style";
 import type { Site, SiteStatus, Region, SitePhase } from "@/lib/types";
 
 type Filter = "All" | SiteStatus;
@@ -27,6 +28,7 @@ export default function MapExplorer({
   newSince = null,
   focusSlug = null,
   focusNonce = 0,
+  asOf = "",
 }: {
   sites: Site[];
   shapes: MapShape[];
@@ -43,6 +45,7 @@ export default function MapExplorer({
   newSince?: string | null;
   focusSlug?: string | null;
   focusNonce?: number;
+  asOf?: string;
 }) {
   const [filter, setFilter] = useState<Filter>("All");
   const [showHeavy, setShowHeavy] = useState(false);
@@ -294,7 +297,7 @@ export default function MapExplorer({
   }, [focusSlug, focusNonce, sites]);
 
   const operators = useMemo(
-    () => ["All operators", ...Array.from(new Set(sites.map((s) => s.operator ?? "Brand not stated"))).sort()],
+    () => ["All operators", ...Array.from(new Set(sites.map((s) => s.operator ?? "No operator"))).sort()],
     [sites]
   );
 
@@ -308,7 +311,7 @@ export default function MapExplorer({
       sites.filter((s) => {
         if (s.siteClass === "Heavy-duty" && !showHeavy) return false;
         if (filter !== "All" && s.status !== filter) return false;
-        if (operator !== "All operators" && s.operator !== operator) return false;
+        if (operator !== "All operators" && (s.operator ?? "No operator") !== operator) return false;
         if (stateFilter !== allAreasLabel && s.state !== stateFilter) return false;
         return true;
       }),
@@ -531,11 +534,7 @@ export default function MapExplorer({
             </span>
           </div>
           <span className="mono">
-            Pins use Tesla’s published coordinates when available. Soft ring = town-level only.
-            Amber pins are sites EVwire has written about.
-          </span>
-          <span className="mono map-gap-note">
-            EVgo sites aren’t on this map yet — we’re still building that layer.
+            Pins use Tesla’s coordinates. A soft ring means the town is known, not the address.
           </span>
           {unplotted.length > 0 && (
             <span className="mono warn">
@@ -557,7 +556,6 @@ export default function MapExplorer({
           >
             <div className="panel-chrome">
               <span className="dots" aria-hidden="true"><i /><i /><i /></span>
-              <span className="mono chrome-label">SITE RECORD</span>
               <button className="close" onClick={close} aria-label="Close site details">×</button>
             </div>
             <div className="panel-body">
@@ -569,38 +567,18 @@ export default function MapExplorer({
 
               <dl className="facts">
                 <div><dt>Status</dt><dd><span style={{ color: STATUS_STYLE[selected.status].color }} aria-hidden="true">{STATUS_STYLE[selected.status].glyph}</span> {STATUS_STYLE[selected.status].label}</dd></div>
-                <div><dt>Operator</dt><dd>{selected.operator}</dd></div>
-                {selected.host && <div><dt>Host</dt><dd>{selected.host}{selected.hostType ? `, ${selected.hostType.toLowerCase()}` : ""}</dd></div>}
-                <div><dt>Stalls</dt><dd>{selected.stalls ?? <em>not stated</em>}</dd></div>
-                <div><dt>Hardware</dt><dd>{selected.hardware ?? <em>not stated</em>}</dd></div>
-                <div><dt>Peak power</dt><dd>{selected.powerKw ? `${selected.powerKw} kW` : <em>not stated</em>}</dd></div>
+                {selected.operator && <div><dt>Operator</dt><dd>{selected.operator}</dd></div>}
+                {selected.host && selected.host !== selected.operator && <div><dt>Host</dt><dd>{selected.host}</dd></div>}
+                {selected.stalls != null && <div><dt>Stalls</dt><dd>{selected.stalls}</dd></div>}
+                {selected.hardware && <div><dt>Hardware</dt><dd>{selected.hardware}</dd></div>}
+                {selected.powerKw != null && <div><dt>Power</dt><dd>{selected.powerKw} kW</dd></div>}
                 {selected.address && <div><dt>Address</dt><dd>{selected.address}</dd></div>}
-                <div><dt>Opened</dt><dd>{selected.openedOn ? fmtDate(selected.openedOn) : <em>not stated</em>}</dd></div>
-                <div><dt>First covered</dt><dd>{fmtDate(selected.firstConfirmed)}</dd></div>
+                {selected.openedOn && <div><dt>Opened</dt><dd>{fmtDate(selected.openedOn)}</dd></div>}
               </dl>
 
               <FindUsPricingBlock pricing={selected.findusPricing} />
-
-              <p className="summary">{humanisePublicCopy(selected.summary)}</p>
-
-              <div className="provenance">
-                <div className="prov-row">
-                  <span className="chip">{selected.verification}</span>
-                  <span className="chip">Location: {selected.coordPrecision === "Area-Only" ? "town level" : selected.coordPrecision.toLowerCase()}</span>
-                </div>
-                {selected.unstated.length > 0 && (
-                  <p className="unstated">
-                    <strong>Not stated in our coverage:</strong>{" "}
-                    {selected.unstated.map(humaniseUnstated).join(", ")}.
-                  </p>
-                )}
-                {selected.notes && (
-                  <details className="evidence-details">
-                    <summary>Details</summary>
-                    <p className="notes">{selected.notes}</p>
-                  </details>
-                )}
-              </div>
+              {selected.listedTariff && <p className="summary">{selected.listedTariff}</p>}
+              <p className="summary">{readerSource(selected, asOf)}</p>
 
               <div className="cta-stack">
                 {selected.articles && selected.articles.length > 0 && (

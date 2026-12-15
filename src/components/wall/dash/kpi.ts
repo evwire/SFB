@@ -2,7 +2,6 @@ import type { Filters, Kpis } from "./DashContext";
 
 const nf = (n: number) => n.toLocaleString("en-US");
 const sym = (c: string | null) => (c === "GBP" ? "£" : c === "EUR" ? "€" : "$");
-const NS = "not stated";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "2026-10-27" to "27 Oct" (or "27 Oct 2026"). Plain string work, so no time zone can shift the day. */
 export function dayShort(iso: string, year = false): string {
@@ -20,17 +19,15 @@ export function kpiItems(kpi: Kpis, f: Filters): KpiItem[] {
   const rate = up || kpi.rateMixed
     ? "n/a"
     : kpi.rateLow == null
-      ? NS
+      ? ""
       : kpi.rateLow === kpi.rateHigh
         ? `${cur}${kpi.rateLow.toFixed(2)}`
         : `${cur}${kpi.rateLow.toFixed(2)} to ${cur}${kpi.rateHigh!.toFixed(2)}`;
   const rateNote = up
     ? "open sites only"
     : kpi.rateMixed
-      ? "more than one currency, not one range"
-      : kpi.rateMissing
-        ? `${nf(kpi.open - kpi.rateMissing)} sites with a Find Us rate`
-        : "open sites, Tesla owners";
+      ? ""
+      : "Tesla owners";
   return [
     {
       key: "sites",
@@ -42,9 +39,9 @@ export function kpiItems(kpi: Kpis, f: Filters): KpiItem[] {
       key: "stalls",
       label: "Stalls",
       value: up ? "n/a" : nf(kpi.stalls),
-      note: up ? "not stated for upcoming sites" : `at open sites${kpi.stallsUnknown && !both ? `, ${nf(kpi.stallsUnknown)} not stated` : ""}`,
+      note: up ? "" : "at open sites",
     },
-    { key: "operators", label: "Operators", value: up ? "n/a" : nf(kpi.operators), note: up ? "not stated for upcoming sites" : "with an open site" },
+    { key: "operators", label: "Operators", value: up ? "n/a" : nf(kpi.operators), note: up ? "" : "with an open site" },
     { key: "areas", label: f.region === "eu" ? "Countries" : "States", value: nf(kpi.areas), note: "with a site" },
     { key: "rate", label: "Tesla rate per kWh", short: "Rate per kWh", value: rate, note: rateNote, cls: "rate" },
     {

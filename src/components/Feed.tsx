@@ -3,11 +3,10 @@ import type { FeedItem } from "@/lib/types";
 
 export default function Feed({
   items,
-  source,
   asOf,
 }: {
   items: FeedItem[];
-  source: string;
+  source?: string;
   asOf: string;
 }) {
   return (
@@ -33,8 +32,7 @@ export default function Feed({
         ))}
       </ul>
       <p className="section-note" style={{ marginTop: 14 }}>
-        Pulled from the {source} for the Supercharger for Business and Tesla Third Party
-        Superchargers tags. Last refreshed {asOf}.
+        Updated {fmtDate(asOf)}.
       </p>
     </>
   );

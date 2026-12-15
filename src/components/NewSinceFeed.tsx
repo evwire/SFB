@@ -29,7 +29,6 @@ export function placeOf(i: Pick<ChangeItem, "city" | "state" | "country" | "regi
 function detail(i: ChangeItem) {
   const bits: string[] = [];
   if (i.operator) bits.push(i.operator + (i.host && i.host !== i.operator ? ` at ${i.host}` : ""));
-  else if (i.phase === "upcoming") bits.push("operator not stated until open");
   if (i.stalls != null) bits.push(`${i.stalls} stalls`);
   return bits.join(" · ");
 }
