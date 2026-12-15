@@ -17,13 +17,20 @@ export function kpiItems(kpi: Kpis, f: Filters): KpiItem[] {
   const cur = sym(kpi.rateCur);
   const up = f.phase === "upcoming";
   const both = f.phase === "both";
-  const rate = up
+  const rate = up || kpi.rateMixed
     ? "n/a"
     : kpi.rateLow == null
       ? NS
       : kpi.rateLow === kpi.rateHigh
         ? `${cur}${kpi.rateLow.toFixed(2)}`
         : `${cur}${kpi.rateLow.toFixed(2)} to ${cur}${kpi.rateHigh!.toFixed(2)}`;
+  const rateNote = up
+    ? "open sites only"
+    : kpi.rateMixed
+      ? "more than one currency, not one range"
+      : kpi.rateMissing
+        ? `${nf(kpi.open - kpi.rateMissing)} sites with a Find Us rate`
+        : "open sites, Tesla owners";
   return [
     {
       key: "sites",
@@ -39,7 +46,7 @@ export function kpiItems(kpi: Kpis, f: Filters): KpiItem[] {
     },
     { key: "operators", label: "Operators", value: up ? "n/a" : nf(kpi.operators), note: up ? "not stated for upcoming sites" : "with an open site" },
     { key: "areas", label: f.region === "eu" ? "Countries" : "States", value: nf(kpi.areas), note: "with a site" },
-    { key: "rate", label: "Tesla rate per kWh", short: "Rate per kWh", value: rate, note: up ? "open sites only" : "open sites, Tesla owners", cls: "rate" },
+    { key: "rate", label: "Tesla rate per kWh", short: "Rate per kWh", value: rate, note: rateNote, cls: "rate" },
     {
       key: "covered",
       label: "Stories covered by EVwire",

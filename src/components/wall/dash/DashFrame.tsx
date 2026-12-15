@@ -8,6 +8,7 @@ import { useDash } from "./DashContext";
 import { kpiItems, showingLine } from "./kpi";
 import { FRANCIS, OTHER_COLOR, UNKNOWN_COLOR } from "@/lib/opcolor";
 import { US_STATES } from "@/lib/us-states.generated";
+import { countryName } from "@/lib/country-name";
 import { opHref } from "@/lib/slug";
 import type { DSite } from "@/lib/mapdata";
 import { PhotoCredit } from "@/components/PhotoCredit";
@@ -92,8 +93,8 @@ function Rail({ onClose }: { onClose?: () => void }) {
   const ops = data.operatorOrder.filter((o) => regionSites.some((s) => s.operator === o && s.phase === "open"));
   const top = ops.slice(0, 5);
   const count = (o: string) => regionSites.filter((s) => s.operator === o && s.phase === "open").length;
-  const states = [...new Set(regionSites.map((s) => s.state))].sort();
-  const stateName = (a: string) => a === "US" ? "State not stated" : US_STATES.find((x) => x.abbr === a)?.name ?? a;
+  const areaLabel = (a: string) => (f.region === "eu" ? countryName(a) ?? a : a === "US" ? "State not stated" : US_STATES.find((x) => x.abbr === a)?.name ?? a);
+  const states = [...new Set(regionSites.map((s) => s.state))].sort((a, b) => areaLabel(a).localeCompare(areaLabel(b)));
   const toggleOp = (o: string) => set({ operators: f.operators.includes(o) ? f.operators.filter((x) => x !== o) : [...f.operators, o] });
   const hosts = data.hostTypes;
   return (
@@ -156,12 +157,12 @@ function Rail({ onClose }: { onClose?: () => void }) {
         </>
       )}
 
-      <label className="dz-l">{f.region === "eu" ? "Region" : "State"}</label>
-      <select aria-label="State" value={f.state ?? ""} onChange={(e) => set({ state: e.target.value || null })}>
-        <option value="">{f.region === "eu" ? "All regions" : "All states"}</option>
+      <label className="dz-l">{f.region === "eu" ? "Country" : "State"}</label>
+      <select aria-label={f.region === "eu" ? "Country" : "State"} value={f.state ?? ""} onChange={(e) => set({ state: e.target.value || null })}>
+        <option value="">{f.region === "eu" ? "All countries" : "All states"}</option>
         {states.map((a) => (
           <option key={a} value={a}>
-            {f.region === "eu" ? a : stateName(a)}
+            {areaLabel(a)}
           </option>
         ))}
       </select>
@@ -205,7 +206,8 @@ function Panel({ s }: { s: DSite }) {
   const [pi, setPi] = useState(0);
   const [more, setMore] = useState(false);
   const track = useRef<HTMLDivElement>(null);
-  const place = [s.address, s.city, s.state === "US" ? null : s.state].filter(Boolean).join(", ");
+  const area = s.region === "eu" ? countryName(s.state) : s.state === "US" ? null : s.state;
+  const place = [s.address, s.city, area].filter(Boolean).join(", ");
   const changeText: Record<string, string> = {
     opened: since ? `Newly open since ${since}` : "Newly open",
     new_open: since ? `New on the map since ${since}` : "New on the map",
@@ -227,14 +229,19 @@ function Panel({ s }: { s: DSite }) {
   };
   const open = s.phase === "open";
   const opened = shortDate(s.openedOn);
+  const rateFacts: [string, React.ReactNode | null][] = s.listedTariff
+    ? [["Tariff", s.listedTariff]]
+    : [
+        ["Tesla rate", s.teslaRate],
+        ["Other EVs", s.otherRate],
+      ];
   const facts: [string, React.ReactNode | null][] = [
     ["Stalls", s.stalls],
     ["Power", s.kw != null ? `${s.kw} kW` : null],
-    ["Tesla rate", s.teslaRate],
-    ["Other EVs", s.otherRate],
+    ...rateFacts,
     ["Idle fee", s.idleFee],
     ["Host", s.host],
-    ["Host type", open && s.region === "us" ? ht ?? null : null],
+    ...(open && s.region === "us" ? [["Host type", ht ?? null] as [string, React.ReactNode | null]] : []),
     [open ? "Opened" : "Status", open ? opened : s.badge],
   ];
   const have = facts.filter(([, v]) => v != null && v !== "");
@@ -279,6 +286,7 @@ function Panel({ s }: { s: DSite }) {
             {s.operator ?? "Operator not stated"}
           </span>
           <span className={`dz-tag status ${open ? "open" : "up"}`}>{open ? "Open" : s.badge ?? "Upcoming"}</span>
+          {s.verification === "To Verify" && <span className="dz-tag plain">To Verify</span>}
           {s.change && <span className="dz-tag new">{changeText[s.change] ?? "New"}</span>}
           {s.wrapKind === "art" && <span className="dz-tag plain">Art wrap</span>}
           {s.wrapKind === "brand" && <span className="dz-tag plain">Logo wrap</span>}
@@ -291,6 +299,12 @@ function Panel({ s }: { s: DSite }) {
           ))}
         </dl>
         {missing.length > 0 && <p className="dz-fine">Not stated by Tesla: {missing.join(", ")}.</p>}
+        {s.verification === "To Verify" && (
+          <p className="dz-note">
+            Evidence grade {s.evidenceGrade}. Tesla Find Us was not checked. Address, coordinates, host, power and opened date are from supercharge.info.
+            {s.tariffNote ? ` ${s.tariffNote}` : ""}
+          </p>
+        )}
         {s.operator === FRANCIS && <p className="dz-note">One of the Francis Energy sites, a single network with many sites on the map.</p>}
 
         <h4 className="dz-sec">Read on EVwire</h4>
@@ -412,6 +426,7 @@ export function DashFrame() {
     return () => window.removeEventListener("keydown", onKey);
   }, [sheet, selected, select]);
   const asOf = f.region === "eu" ? data.asOf.eu : data.asOf.us;
+  const toVerify = data.sites.filter((s) => s.region === f.region && s.phase === "open" && s.verification === "To Verify").length;
   return (
     <div className="dz" data-landed="0" data-panel={selected ? "1" : "0"}>
       <div className="dz-grid">
@@ -428,6 +443,8 @@ export function DashFrame() {
           <div className="dz-foot">
             <p className="dz-asof">
               Source: Tesla, open sites as of {asOf}; upcoming as of {data.asOf.upcoming}.
+              {toVerify > 0 &&
+                ` ${toVerify} open ${toVerify === 1 ? "site is" : "sites are"} marked To Verify: added from a Tesla Charging post and supercharge.info, and Find Us was not checked.`}
             </p>
             <DownloadButton />
           </div>

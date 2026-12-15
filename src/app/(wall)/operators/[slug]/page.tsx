@@ -74,6 +74,15 @@ function Facts({ p, asOf }: { p: Profile; asOf: string }) {
             </dd>
           </div>
         )}
+        {!f.tesla && f.listedTariff && (
+          <div>
+            <dt>Tariff</dt>
+            <dd>
+              {f.listedTariff.replace("/kWh", "")}
+              <small>/kWh</small>
+            </dd>
+          </div>
+        )}
         {f.other && (
           <div>
             <dt>Other EVs pay</dt>
@@ -89,8 +98,18 @@ function Facts({ p, asOf }: { p: Profile; asOf: string }) {
         </div>
       </dl>
       <p className="op-src">
-        <span>Source: Tesla · open customer-owned sites as of {asOf}</span>
-        <span>Energy rate per kWh as Tesla lists it{f.idle ? `; congestion fees ${f.idle} not included` : ""}</span>
+        {p.toVerify > 0 && p.toVerify === f.sites ? (
+          <span>
+            Source: a Tesla Charging post and supercharge.info. Find Us was not checked.
+            {f.listedTariff ? " The tariff is not a Find Us pricebook." : ""}
+          </span>
+        ) : (
+          <>
+            <span>Source: Tesla · open customer-owned sites as of {asOf}</span>
+            <span>Energy rate per kWh as Tesla lists it{f.idle ? `; congestion fees ${f.idle} not included` : ""}</span>
+            {p.toVerify > 0 && <span>{p.toVerify === 1 ? "1 site is" : `${p.toVerify} sites are`} still to verify, because Find Us was not checked.</span>}
+          </>
+        )}
       </p>
     </>
   );
@@ -202,7 +221,13 @@ export default async function Page({ params }: { params: { slug: string } }) {
           <section className="op-sec" id="sites" aria-labelledby="h-sites">
             <div className="op-sh">
               <h2 id="h-sites">Sites</h2>
-              <p>Each pin is one site on Tesla&apos;s map</p>
+              <p>
+                {p.toVerify === 0
+                  ? "Each pin is one site on Tesla's map"
+                  : p.toVerify === p.sites.length
+                    ? "Each pin is one site. Tesla Find Us was not checked."
+                    : "Each pin is one site. Some were added while Find Us could not be checked."}
+              </p>
             </div>
             <SitesMap sites={p.sites} shapes={shapes} vb={p.vb} eu={p.region === "eu"} withMap={!!photo} name={p.name} />
           </section>

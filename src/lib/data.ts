@@ -70,6 +70,24 @@ function findusPricingOf(s: object): FindUsPricing | null {
   return value;
 }
 
+const TARIFF_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** A single tariff from a non-Find-Us Tesla feed. Omitted on every row that has no `ndw` object. */
+function ndwTariffOf(s: object): { listedTariff: string | null; tariffNote: string | null } {
+  const ndw = (s as {
+    ndw?: { tariff_eur_per_kwh?: number; as_of?: string; source?: string; owner?: string; operator?: string };
+  }).ndw;
+  if (!ndw || typeof ndw.tariff_eur_per_kwh !== "number") return { listedTariff: null, tariffNote: null };
+  const money = `€${ndw.tariff_eur_per_kwh.toFixed(2)}/kWh`;
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(ndw.as_of ?? "");
+  const when = match ? `${Number(match[3])} ${TARIFF_MONTHS[Number(match[2]) - 1]} ${match[1]}` : ndw.as_of ?? "date not stated";
+  const source = ndw.source ?? "Tesla Netherlands open data (NDW feed)";
+  return {
+    listedTariff: money,
+    tariffNote: `${money} is the tariff in ${source}, ${when}. That feed lists owner ${ndw.owner ?? "not stated"} and operator ${ndw.operator ?? "not stated"}. It is not a Find Us pricebook, and it does not split Tesla and other-EV rates.`,
+  };
+}
+
 function fromSeed(s: SeedSite): Site {
   const { x, y } = projectUs(s.lat, s.lng);
   return {
@@ -100,6 +118,7 @@ function fromSeed(s: SeedSite): Site {
     summary: s.summary,
     sourceUrl: s.source_url,
     findusPricing: findusPricingOf(s),
+    ...ndwTariffOf(s),
     unstated: s.unstated ?? [],
     notes: s.notes ?? null,
     publish: !(s.notes ?? "").includes("UNPUBLISHED DRAFT"),
@@ -136,6 +155,7 @@ function fromTeslaUs(s: TeslaUsSite): Site {
     summary: s.summary,
     sourceUrl: s.source_url,
     findusPricing: findusPricingOf(s),
+    ...ndwTariffOf(s),
     unstated: s.unstated ?? [],
     notes: s.notes ?? null,
     publish: s.publish !== false,
@@ -173,6 +193,7 @@ function fromTeslaEu(s: TeslaEuSite): Site {
     summary: s.summary,
     sourceUrl: s.source_url,
     findusPricing: findusPricingOf(s),
+    ...ndwTariffOf(s),
     unstated: s.unstated ?? [],
     notes: s.notes ?? null,
     publish: s.publish !== false,
@@ -240,6 +261,7 @@ function fromTeslaUpcomingUs(s: TeslaUpcomingSite): Site {
     summary: s.summary,
     sourceUrl: s.source_url,
     findusPricing: findusPricingOf(s),
+    ...ndwTariffOf(s),
     unstated: s.unstated ?? [],
     notes: s.notes ?? null,
     publish: s.publish !== false,
@@ -277,6 +299,7 @@ function fromTeslaUpcomingEu(s: UpcomingRawSite): Site {
     summary: s.summary,
     sourceUrl: s.source_url,
     findusPricing: findusPricingOf(s),
+    ...ndwTariffOf(s),
     unstated: s.unstated ?? [],
     notes: s.notes ?? null,
     publish: s.publish !== false,
@@ -328,6 +351,8 @@ function fromAirtable(r: AirtableRecord): Site | null {
     summary: str("Summary") ?? "",
     sourceUrl: str("Source URL") ?? "",
     findusPricing: null,
+    listedTariff: null,
+    tariffNote: null,
     unstated: (str("Unstated") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
     notes: str("Notes"),
     publish: f["Publish"] === true,

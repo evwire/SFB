@@ -1,6 +1,7 @@
 "use client";
 
 import type { ChangeItem, LatestChanges } from "@/lib/types";
+import { countryName } from "@/lib/country-name";
 
 const KIND_LABEL: Record<string, string> = {
   opened: "Opened",
@@ -19,7 +20,8 @@ export function fmtDay(iso: string | null | undefined, withYear = false) {
 }
 
 export function placeOf(i: Pick<ChangeItem, "city" | "state" | "country" | "region" | "name">) {
-  const area = i.region === "US" ? i.state : i.country === "GB" ? "UK" : i.country ?? i.state;
+  const code = i.country ?? i.state;
+  const area = i.region === "US" ? i.state : code === "GB" ? "UK" : countryName(code) ?? code;
   if (i.city) return [i.city, area].filter(Boolean).join(", ");
   return i.name ?? "Unnamed site";
 }

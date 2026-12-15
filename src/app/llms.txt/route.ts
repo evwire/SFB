@@ -1,4 +1,5 @@
 import { getDashData, type DSite } from "@/lib/mapdata";
+import { countryName } from "@/lib/country-name";
 import { storyCounts } from "@/lib/storycounts";
 import { getProfiles, llmsLine } from "@/lib/operators";
 import seed from "../../../data/sites.seed.json";
@@ -19,6 +20,8 @@ function siteLine(s: DSite): string {
   if (s.stalls != null) bits.push(`${nf(s.stalls)} stalls`);
   if (s.kw) bits.push(`up to ${nf(s.kw)} kW`);
   if (s.teslaRate) bits.push(`Tesla owners pay ${s.teslaRate}`);
+  else if (s.listedTariff) bits.push(`listed tariff ${s.listedTariff}, not a Find Us pricebook`);
+  if (s.verification === "To Verify") bits.push("Tesla Find Us was not checked");
   const story = s.articles[0] ? ` EVwire story: ${s.articles[0].url}` : "";
   return `- ${s.name}${bits.length ? `: ${bits.join(", ")}.` : "."}${story}`;
 }
@@ -36,7 +39,8 @@ function region(label: string, areaWord: string, open: DSite[], upcoming: DSite[
   const byArea = new Map<string, number>();
   for (const s of upcoming) if (s.state && s.state !== "US") byArea.set(s.state, (byArea.get(s.state) ?? 0) + 1);
   const top = [...byArea.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
-  if (top.length) out.push(`Upcoming sites by ${areaWord === "states" ? "state" : "area"}: ${top.map(([k, n]) => `${k} ${nf(n)}`).join(", ")}.`);
+  const areaLabel = (k: string) => (areaWord === "states" ? k : countryName(k) ?? k);
+  if (top.length) out.push(`Upcoming sites by ${areaWord === "states" ? "state" : "country"}: ${top.map(([k, n]) => `${areaLabel(k)} ${nf(n)}`).join(", ")}.`);
   if (upcoming.length) out.push("Tesla's map gives no operator and no stall count for upcoming sites.");
   out.push("");
   if (open.length) {
@@ -72,7 +76,7 @@ export async function GET() {
   L.push("## How to read these numbers");
   L.push("");
   L.push(
-    "Every site below is a customer-owned Supercharger on Tesla's public map: a business or a network owns it, Tesla supplies the hardware and runs the network. Tesla publishes no official list of Supercharger for Business sites, so treat these counts as a floor, not a total. Rates are the energy price per kWh Tesla lists for Tesla owners; some sites price by time of day, shown as a range."
+    "Every site below is a customer-owned Supercharger. Most are on Tesla's public map: a business or a network owns the site, Tesla supplies the hardware and runs the network. Sites marked to verify were added from a Tesla Charging post and supercharge.info, because Find Us could not be checked. Tesla publishes no official list of Supercharger for Business sites, so treat these counts as a floor, not a total. Rates are the energy price per kWh Tesla lists for Tesla owners on Find Us; some sites price by time of day, shown as a range. A single tariff from Tesla's Netherlands open data is labeled as such and is not a Find Us pricebook."
   );
   L.push("");
   L.push(...region("United States", "states", pick("us", "open"), pick("us", "upcoming"), d.asOf.us, d.asOf.upcoming));
@@ -81,7 +85,7 @@ export async function GET() {
   L.push(`## Operators (${nf(profiles.length)})`);
   L.push("");
   L.push(
-    `One page per operator on Tesla's map, with its sites, stalls and prices (Source: Tesla) and the EVwire stories about it, at https://sfb.evwire.com/operators. Names are as Tesla's map lists them; the name our stories use follows in brackets when it differs.`
+    `One page per operator, with its sites, stalls and prices and the EVwire stories about it, at https://sfb.evwire.com/operators. Names are as Tesla's map lists them, except operators added while Find Us could not be checked, which use the name on the Tesla Charging post. The name our stories use follows in brackets when it differs.`
   );
   for (const p of profiles) L.push(llmsLine(p));
   L.push("");

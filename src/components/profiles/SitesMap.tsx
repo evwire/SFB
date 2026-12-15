@@ -56,7 +56,7 @@ export default function SitesMap({ sites, shapes, vb, eu, withMap, name }: { sit
                   <strong>{s.stalls ?? "–"}</strong> stalls
                 </span>
                 {s.kw != null && <span className="kw">{s.kw} kW</span>}
-                {(s.teslaRate || s.otherRate) && (
+                {(s.teslaRate || s.otherRate || s.listedTariff) && (
                   <span className="pr">
                     {s.teslaRate && (
                       <span>
@@ -66,6 +66,11 @@ export default function SitesMap({ sites, shapes, vb, eu, withMap, name }: { sit
                     {s.otherRate && (
                       <span>
                         Others <strong>{short(s.otherRate)}</strong>
+                      </span>
+                    )}
+                    {!s.teslaRate && s.listedTariff && (
+                      <span>
+                        Tariff <strong>{short(s.listedTariff)}</strong>
                       </span>
                     )}
                   </span>

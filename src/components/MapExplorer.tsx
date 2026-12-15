@@ -3,6 +3,7 @@
 import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import FindUsPricingBlock from "@/components/FindUsPricing";
+import { countryName } from "@/lib/country-name";
 import { STATUS_STYLE, STATUS_ORDER, COVERED_STYLE, pinRadius, fmtDate, humaniseUnstated, humanisePublicCopy } from "@/lib/style";
 import type { Site, SiteStatus, Region, SitePhase } from "@/lib/types";
 
@@ -402,7 +403,11 @@ export default function MapExplorer({
           <label className="sel">
             <span className="sr-only">Filter by {areaNoun.slice(0, -1)}</span>
             <select value={stateFilter} onChange={(e) => setStateFilter(e.target.value)}>
-              {stateOptions.map((st) => <option key={st}>{st}</option>)}
+              {stateOptions.map((st) => (
+                <option key={st} value={st}>
+                  {areaNoun === "countries" && st !== allAreasLabel ? countryName(st) ?? st : st}
+                </option>
+              ))}
             </select>
           </label>
           {sites.some((s) => s.siteClass === "Heavy-duty") && (

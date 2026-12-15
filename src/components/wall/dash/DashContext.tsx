@@ -6,6 +6,7 @@ import type { DashData, DSite } from "@/lib/mapdata";
 import { makeOpColor } from "@/lib/opcolor";
 import { dayShort } from "./kpi";
 import { US_STATES } from "@/lib/us-states.generated";
+import { countryName } from "@/lib/country-name";
 
 export type Filters = {
   region: "us" | "eu";
@@ -45,6 +46,10 @@ export type Kpis = {
   rateLow: number | null;
   rateHigh: number | null;
   rateCur: string | null;
+  /** Open sites in view with no Find Us Tesla rate. A listed tariff from another Tesla feed is not mixed in. */
+  rateMissing: number;
+  /** True when open sites in view price in more than one currency, so no single range is shown. */
+  rateMixed: boolean;
   covered: number;
   isNew: number;
 };
@@ -168,6 +173,7 @@ export function DashProvider({ data, children }: { data: DashData; children: Rea
   const kpi = useMemo<Kpis>(() => {
     const open = visible.filter((s) => s.phase === "open");
     const rates = open.map((s) => rateNum(s.teslaRate)).filter((x): x is number => x != null);
+    const currencies = new Set(open.map((s) => s.currency).filter((c): c is string => Boolean(c)));
     return {
       sites: visible.length,
       open: open.length,
@@ -177,9 +183,12 @@ export function DashProvider({ data, children }: { data: DashData; children: Rea
       operators: new Set(open.map((s) => s.operator).filter(Boolean)).size,
       // "US" is the placeholder for a site whose state Tesla does not give: it is not a state, so it is not counted as one
       areas: new Set(visible.map((s) => s.state).filter((a) => a !== "US")).size,
-      rateLow: rates.length ? Math.min(...rates) : null,
-      rateHigh: rates.length ? Math.max(...rates) : null,
-      rateCur: open.find((s) => s.currency)?.currency ?? null,
+      // A region that mixes currencies does not get one range. Listed tariffs stay off this figure.
+      rateLow: currencies.size > 1 ? null : rates.length ? Math.min(...rates) : null,
+      rateHigh: currencies.size > 1 ? null : rates.length ? Math.max(...rates) : null,
+      rateCur: currencies.size === 1 ? [...currencies][0] : null,
+      rateMissing: open.length - rates.length,
+      rateMixed: currencies.size > 1,
       covered: visible.filter(hasStory).length,
       isNew: visible.filter((s) => s.change).length,
     };
@@ -192,7 +201,7 @@ export function DashProvider({ data, children }: { data: DashData; children: Rea
   const chips: Chip[] = [];
   for (const op of f.operators)
     chips.push({ key: `op-${op}`, label: op, off: () => setF((o) => { const rest = o.operators.filter((x) => x !== op); return { ...o, operators: rest, ...(rest.length ? null : { colorBy: "status" as const }) }; }) });
-  if (f.state) chips.push({ key: "state", label: f.region === "eu" ? f.state : f.state === "US" ? "State not stated" : US_STATES.find((x) => x.abbr === f.state)?.name ?? f.state, off: () => set({ state: null }) });
+  if (f.state) chips.push({ key: "state", label: f.region === "eu" ? countryName(f.state) ?? f.state : f.state === "US" ? "State not stated" : US_STATES.find((x) => x.abbr === f.state)?.name ?? f.state, off: () => set({ state: null }) });
   if (f.host) chips.push({ key: "host", label: data.hostTypes.find((h) => h.key === f.host)?.label ?? f.host, off: () => set({ host: null }) });
   if (f.minStalls) chips.push({ key: "min", label: `${f.minStalls}+ stalls`, off: () => set({ minStalls: 0 }) });
   if (f.covered) chips.push({ key: "covered", label: "Covered by EVwire", off: () => set({ covered: false }) });

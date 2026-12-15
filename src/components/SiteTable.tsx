@@ -1,4 +1,5 @@
 import { pricingPlain } from "@/lib/findus-pricing";
+import { countryName } from "@/lib/country-name";
 import { STATUS_STYLE } from "@/lib/style";
 import type { Site } from "@/lib/types";
 
@@ -41,7 +42,7 @@ export default function SiteTable({ sites, areaNoun = "states", upcoming = false
                   <a className="link" href={s.sourceUrl} target="_blank" rel="noopener">{s.name}</a>
                   {newIds?.has(s.slug) && <span className="new-tag" title={newSince ? `New since ${newSince}` : "New since the previous Tesla pull"}>New</span>}
                   <span className="cell-sub">
-                    {s.city ? `${s.city}, ${s.state}` : `${s.state}, exact town not stated`}
+                    {s.city ? `${s.city}, ${areaNoun === "countries" ? countryName(s.state) ?? s.state : s.state}` : `${areaNoun === "countries" ? countryName(s.state) ?? s.state : s.state}, exact town not stated`}
                     {s.siteClass === "Heavy-duty" && " · heavy-duty MCS"}
                   </span>
                   {s.findusPricing && <span className="cell-sub">{pricingPlain(s.findusPricing)}</span>}
@@ -52,7 +53,7 @@ export default function SiteTable({ sites, areaNoun = "states", upcoming = false
                 <td>
                   <span aria-hidden="true" style={{ color: st.color }}>{st.glyph}</span> {st.label}
                 </td>
-                <td className="mono">{s.state}</td>
+                <td className="mono">{areaNoun === "countries" ? countryName(s.state) ?? s.state : s.state}</td>
               </tr>
             );
           })}

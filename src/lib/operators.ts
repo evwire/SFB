@@ -4,6 +4,7 @@ import { getStops, type SArticle, type Stop } from "./stories";
 import { opSlug } from "./slug";
 import { US_STATES } from "./us-states.generated";
 import { EUROPE_COUNTRIES } from "./europe-countries.generated";
+import { countryName } from "./country-name";
 
 /**
  * Operator profiles. One page per operator name on Tesla's map (open customer-owned sites, US and Europe), plus a
@@ -15,7 +16,7 @@ import { EUROPE_COUNTRIES } from "./europe-countries.generated";
 export const SITE = "https://sfb.evwire.com";
 export const FRANCIS = "Francis Energy";
 
-export type OpSite = Pick<DSite, "id" | "name" | "host" | "city" | "state" | "country" | "stalls" | "kw" | "teslaRate" | "otherRate" | "idleFee" | "url" | "x" | "y" | "address"> & { n: number };
+export type OpSite = Pick<DSite, "id" | "name" | "host" | "city" | "state" | "country" | "stalls" | "kw" | "teslaRate" | "otherRate" | "idleFee" | "listedTariff" | "url" | "x" | "y" | "address"> & { n: number };
 export type OpStory = SArticle & { quotes: { text: string; speaker: string | null; excerpt: boolean }[] };
 export type Range = { lo: number; hi: number; cur: string | null } | null;
 export type Profile = {
@@ -28,7 +29,9 @@ export type Profile = {
   states: string[];
   places: string; // "GA, NC" or "United Kingdom"
   hosts: string[];
-  facts: { sites: number; stalls: number; kw: number | null; tesla: Range; other: Range; idle: string | null } | null;
+  facts: { sites: number; stalls: number; kw: number | null; tesla: Range; other: Range; idle: string | null; listedTariff: string | null } | null;
+  /** Open sites whose Find Us page was not checked. */
+  toVerify: number;
   stories: OpStory[]; // oldest first
   quotes: number;
   photos: DPhoto[];
@@ -37,8 +40,7 @@ export type Profile = {
   vb: [number, number, number, number] | null;
 };
 
-const COUNTRY = new Map(EUROPE_COUNTRIES.map((c) => [c.abbr, c.name === "United Kingdom" ? "United Kingdom" : c.name]));
-export const countryName = (code: string | null) => (code ? (code === "GB" ? "United Kingdom" : COUNTRY.get(code) ?? code) : null);
+export { countryName };
 
 const nums = (s: string | null) => (s ? [...s.matchAll(/(\d+(?:\.\d+)?)/g)].map((m) => +m[1]) : []);
 function rangeOf(list: (string | null)[], cur: string | null): Range {
@@ -119,12 +121,13 @@ export function getProfiles(dash: DashData): Profile[] {
     const sorted = [...raw].sort((a, b) => (b.stalls ?? 0) - (a.stalls ?? 0) || a.name.localeCompare(b.name));
     const sites: OpSite[] = sorted.map((s, i) => ({
       n: i + 1, id: s.id, name: s.name, host: s.host && s.host !== s.operator ? s.host : null, city: s.city, state: s.state, country: s.country,
-      stalls: s.stalls, kw: s.kw, teslaRate: s.teslaRate, otherRate: s.otherRate, idleFee: s.idleFee, url: s.url, x: s.x, y: s.y, address: s.address,
+      stalls: s.stalls, kw: s.kw, teslaRate: s.teslaRate, otherRate: s.otherRate, idleFee: s.idleFee, listedTariff: s.listedTariff, url: s.url, x: s.x, y: s.y, address: s.address,
     }));
     const st = stops.filter((s) => !s.chapter && s.siteIds.some((id) => ids.has(id)));
     const lead = st.find((s) => ids.has(s.siteIds[0]));
     const alias = lead && norm(lead.label) !== norm(name) && !norm(name).includes(norm(lead.label)) ? lead.label : null;
-    const cur = raw[0].currency;
+    const cur = raw.find((s) => s.currency)?.currency ?? null;
+    const tariffs = [...new Set(raw.map((s) => s.listedTariff).filter((t): t is string => Boolean(t)))];
     const kws = raw.map((s) => s.kw).filter((k): k is number => k != null);
     const states = [...new Set(raw.map((s) => s.state))].sort();
     const stories = storyOf(st);
@@ -135,6 +138,7 @@ export function getProfiles(dash: DashData): Profile[] {
       name,
       alias,
       kind: "tesla",
+      toVerify: raw.filter((s) => s.verification === "To Verify").length,
       region,
       sites,
       states,
@@ -147,6 +151,7 @@ export function getProfiles(dash: DashData): Profile[] {
         tesla: rangeOf(raw.map((s) => s.teslaRate), cur),
         other: rangeOf(raw.map((s) => s.otherRate), cur),
         idle: idleMax > 0 ? `up to ${money(idleMax, cur)}/min` : null,
+        listedTariff: tariffs.length === 1 ? tariffs[0] : null,
       },
       stories,
       quotes: stories.reduce((a, s) => a + s.quotes.length, 0),
@@ -163,7 +168,7 @@ export function getProfiles(dash: DashData): Profile[] {
     const stories = storyOf([s]);
     list.push({
       slug: opSlug(s.label), name: s.label, alias: null, kind: "story", region: null, sites: [], states: [], places: "", hosts: [],
-      facts: null, stories, quotes: stories.reduce((a, x) => a + x.quotes.length, 0), photos: s.photos, stack: s.key, related: [], vb: null,
+      facts: null, toVerify: 0, stories, quotes: stories.reduce((a, x) => a + x.quotes.length, 0), photos: s.photos, stack: s.key, related: [], vb: null,
     });
   }
 
@@ -215,7 +220,12 @@ export function seoTitle(p: Profile) {
 export function seoDescription(p: Profile, asOf: string) {
   const st = p.stories.length ? ` ${plural(p.stories.length, "EVwire story", "EVwire stories")}.` : "";
   if (!p.facts) return `What ${p.name} has said about Tesla Supercharger for Business, in its own words, from ${plural(p.stories.length, "EVwire story", "EVwire stories")}. Tesla's map lists no open site under this name (as of ${asOf}).`;
-  return `Tesla's map lists ${p.name} as the operator of ${plural(p.facts.sites, "customer-owned Supercharger site")} with ${plural(p.facts.stalls, "stall")} in ${p.places} (as of ${asOf}).${st}`;
+  const nm = p.alias ? `${p.name} (${p.alias})` : p.name;
+  if (p.toVerify > 0 && p.toVerify === p.facts.sites) {
+    return `${nm}: ${plural(p.facts.sites, "Supercharger for Business site")} with ${plural(p.facts.stalls, "stall")} in ${p.places}. Added from a Tesla Charging post and supercharge.info. Tesla Find Us was not checked (as of ${asOf}).${st}`;
+  }
+  const extra = p.toVerify > 0 ? ` ${plural(p.toVerify, "site")} added later ${p.toVerify === 1 ? "is" : "are"} still to verify, because Find Us was not checked.` : "";
+  return `Tesla's map lists ${p.name} as the operator of ${plural(p.facts.sites, "customer-owned Supercharger site")} with ${plural(p.facts.stalls, "stall")} in ${p.places} (as of ${asOf}).${extra}${st}`;
 }
 export function llmsLine(p: Profile) {
   const url = `${SITE}/operators/${p.slug}`;
@@ -226,6 +236,8 @@ export function llmsLine(p: Profile) {
   if (f.kw) bits.push(`up to ${f.kw} kW`);
   if (f.tesla) bits.push(`Tesla owners pay ${rangeText(f.tesla)}/kWh`);
   if (f.other) bits.push(`other EVs ${rangeText(f.other)}/kWh`);
+  if (f.listedTariff && !f.tesla) bits.push(`listed tariff ${f.listedTariff}, not a Find Us pricebook`);
+  if (p.toVerify) bits.push(`${plural(p.toVerify, "site")} still to verify, Find Us not checked`);
   return `- [${nm}](${url}): ${bits.join(", ")}. ${p.places}.${p.stories.length ? ` EVwire stories: ${p.stories.map((s) => s.url).join(", ")}` : ""}`;
 }
 export function profileJsonLd(p: Profile, dateModified: string): string {
