@@ -437,7 +437,7 @@ export default function StoryStacks({ data }: { data: StackPayload }) {
           <p className="w-eyebrow">Stories</p>
           <h1 className="ss-h1">Every story, in their own words<span>.</span></h1>
           <p className="ss-count">
-            {hostsCount} hosts and operators · 2 chapters · all {data.articles} articles · every quote is exact article text
+            {hostsCount} hosts and operators · {data.articles} articles
           </p>
         </div>
       </div>

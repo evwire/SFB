@@ -90,7 +90,7 @@ function buildTakeaways(
     )[0];
   if (largest?.stalls != null && largest.stalls >= 12) {
     out.push(
-      `Largest open site: ${largest.name} (${largest.operator ?? "operator not stated"}, ${largest.stalls} stalls).`
+      `Largest open site: ${largest.name}${largest.operator ? ` (${largest.operator})` : ""}, ${largest.stalls} stalls.`
     );
   }
 
@@ -185,7 +185,7 @@ function buildStory(
       label:
         biggestStalls > 0
           ? `Biggest: ${biggestStalls} stalls (${biggestPlace})`
-          : "Biggest site not stated",
+          : "",
     },
   ];
 
@@ -200,7 +200,7 @@ function buildIsoLayers(sites: Site[], sizeShares: SizeShare[]): SizeIsoLayer[] 
       const inLayer = sites.filter((s) => s.stalls === share.stalls);
       const opCounts = new Map<string, number>();
       for (const s of inLayer) {
-        const op = s.operator?.trim() || "Operator not stated";
+        const op = s.operator?.trim() || "Other";
         opCounts.set(op, (opCounts.get(op) ?? 0) + 1);
       }
       const ranked = [...opCounts.entries()].sort(
@@ -211,7 +211,7 @@ function buildIsoLayers(sites: Site[], sizeShares: SizeShare[]): SizeIsoLayer[] 
 
       let buildersLabel = "";
       if (ranked.length === 0) {
-        buildersLabel = "builders not stated";
+        buildersLabel = "";
       } else if (share.sites === 1 && inLayer[0]) {
         const name = shortOperatorName(ranked[0]![0]);
         const place = placeLabel(inLayer[0]);
@@ -272,7 +272,7 @@ export function buildSizeOverview(
 
   const byOp = new Map<string, OpBucket>();
   for (const s of withStalls) {
-    const op = s.operator?.trim() || "Operator not stated";
+    const op = s.operator?.trim() || "Other";
     const bucket = byOp.get(op) ?? { operator: op, sites: [] };
     bucket.sites.push(s);
     byOp.set(op, bucket);

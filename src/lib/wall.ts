@@ -114,9 +114,9 @@ export type WallStats = {
 };
 
 function athensDate(iso: string | undefined): string {
-  if (!iso) return "date not stated";
+  if (!iso) return "";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "date not stated";
+  if (Number.isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",

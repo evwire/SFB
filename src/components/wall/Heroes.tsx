@@ -183,7 +183,6 @@ export default function Heroes({
                       <path d="M3 5.5l5 5 5-5" />
                     </svg>
                   </span>
-                  <small>Every photo flies to its place on the map</small>
                 </span>
               </a>
               <a className="e-mini" href="#dashboard">

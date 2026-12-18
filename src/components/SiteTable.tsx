@@ -42,14 +42,14 @@ export default function SiteTable({ sites, areaNoun = "states", upcoming = false
                   <a className="link" href={s.sourceUrl} target="_blank" rel="noopener">{s.name}</a>
                   {newIds?.has(s.slug) && <span className="new-tag" title={newSince ? `New since ${newSince}` : "New since the previous Tesla pull"}>New</span>}
                   <span className="cell-sub">
-                    {s.city ? `${s.city}, ${areaNoun === "countries" ? countryName(s.state) ?? s.state : s.state}` : `${areaNoun === "countries" ? countryName(s.state) ?? s.state : s.state}, exact town not stated`}
+                    {[s.city, areaNoun === "countries" ? countryName(s.state) ?? s.state : s.state].filter(Boolean).join(", ")}
                     {s.siteClass === "Heavy-duty" && " · heavy-duty MCS"}
                   </span>
                   {s.findusPricing && <span className="cell-sub">{pricingPlain(s.findusPricing)}</span>}
                 </th>
-                <td>{s.operator ?? <span className="dim">{upcoming ? "not stated until open" : "n/s"}</span>}</td>
-                <td className="mono">{s.stalls ?? <span className="dim">n/s</span>}</td>
-                <td className="mono">{s.powerKw != null ? `${s.powerKw} kW` : <span className="dim">n/s</span>}</td>
+                <td>{s.operator ?? ""}</td>
+                <td className="mono">{s.stalls ?? ""}</td>
+                <td className="mono">{s.powerKw != null ? `${s.powerKw} kW` : ""}</td>
                 <td>
                   <span aria-hidden="true" style={{ color: st.color }}>{st.glyph}</span> {st.label}
                 </td>
@@ -60,11 +60,7 @@ export default function SiteTable({ sites, areaNoun = "states", upcoming = false
         </tbody>
       </table>
       <p className="table-foot">
-        <span className="mono">n/s</span> means Tesla did not publish that figure. Links open the
-        Tesla page.{" "}
-        {upcoming
-          ? "Operator isn’t shown on upcoming sites until they open."
-          : "Operator names come from Tesla."}
+        Links open the Tesla page.
       </p>
     </div>
   );

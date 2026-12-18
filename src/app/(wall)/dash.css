@@ -230,7 +230,7 @@ html:not([data-tab="charts"]) .tab-charts { display: none; }
 .dz-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--faint)); }
 .dz-tag.plain::before, .dz-tag.new::before { display: none; }
 .dz-tag.new { background: var(--signal-bright); color: #06130c; }
-.dz-panel h3 { font: 700 24px/1.05 var(--disp); letter-spacing: -0.04em; }
+.dz-panel h3 { font: 700 24px/1.2 var(--disp); letter-spacing: -0.03em; overflow-wrap: anywhere; text-wrap: balance; min-width: 0; }
 .dz-place { margin-top: 4px; font: 500 13px/18px var(--sans); color: var(--mut); }
 
 /* sections under the map */
@@ -357,6 +357,7 @@ html:not([data-tab="charts"]) .tab-charts { display: none; }
   .dz-rail, .dz-panel { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 30; max-height: 74%; grid-column: auto; grid-row: auto; opacity: 1; transform: translateY(110%); transition: transform 0.4s var(--enter); border-radius: var(--r-panel); box-shadow: 0 0 0 1px var(--hair), 0 -20px 50px -20px rgba(0, 0, 0, 0.55); }
   .dz-rail[data-open="1"], .dz[data-panel="1"] .dz-panel { transform: none; }
   .dz-panel { overflow: hidden; }
+  .dz-panel h3 { font-size: 20px; line-height: 1.25; padding-right: 36px; }
   .dz-panel-in { max-height: 74vh; }
   .dz-rail-h .done { display: inline; }
   .dz-rail, .dz-panel { pointer-events: none; }

@@ -27,7 +27,7 @@ function formatNumber(rate: number): string {
 }
 
 export function formatRateAmount(rate: number | null, currency: string | null, uom: string | null): string {
-  if (rate == null) return "not stated";
+  if (rate == null) return "";
   const body = formatNumber(rate);
   const symbol = currency ? SYMBOLS[currency] : null;
   const money = symbol ? `${symbol}${body}` : currency ? `${body} ${currency}` : body;
@@ -174,8 +174,8 @@ export function viewAudience(
   };
 }
 
-function audienceSentence(view: AudienceView): string {
-  if (view.missing) return `${view.title}: not stated`;
+function audienceSentence(view: AudienceView): string | null {
+  if (view.missing) return null;
   const bits: string[] = [];
   if (view.energyText) bits.push(view.energyText);
   if (view.energyRows?.length) {
@@ -195,9 +195,9 @@ export function pricingPlain(pricing: FindUsPricing | null | undefined): string 
     audienceSentence(viewAudience("Non-Tesla", pricing.non_tesla, pricing.currency)),
   ];
   if (pricing.unspecified) {
-    parts.push(audienceSentence(viewAudience("Audience not stated", pricing.unspecified, pricing.currency)));
+    parts.push(audienceSentence(viewAudience("Price", pricing.unspecified, pricing.currency)));
   }
-  return parts.join(". ");
+  return parts.filter(Boolean).join(". ") || null;
 }
 
 export function pricingViews(pricing: FindUsPricing): AudienceView[] {
@@ -205,6 +205,6 @@ export function pricingViews(pricing: FindUsPricing): AudienceView[] {
     viewAudience("Tesla & members", pricing.tesla_and_members, pricing.currency),
     viewAudience("Non-Tesla", pricing.non_tesla, pricing.currency),
   ];
-  if (pricing.unspecified) views.push(viewAudience("Audience not stated", pricing.unspecified, pricing.currency));
+  if (pricing.unspecified) views.push(viewAudience("Price", pricing.unspecified, pricing.currency));
   return views;
 }

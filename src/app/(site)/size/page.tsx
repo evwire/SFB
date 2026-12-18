@@ -8,7 +8,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Site size — who builds 4, 6, 8+ stall Superchargers",
+  title: "Site size: who builds 4, 6, 8+ stall Superchargers",
   description:
     "US open customer-owned Tesla Superchargers by stall count: which operators build 4-, 6-, 8-, 12-, and 20-stall sites.",
   robots: { index: false, follow: false },
@@ -106,8 +106,7 @@ export default async function SizePage() {
             <img className="foot-brand-logo" src="/evwire-wordmark.png" alt="EVwire" />
           </a>
           <p>
-            Stall counts are from Tesla for open US customer-owned Superchargers.
-            Upcoming sites have no stall count until they open. Spotted a mismatch?{" "}
+            Source: Tesla. Spotted a mismatch?{" "}
             <a
               className="link"
               href="mailto:jaan@evuniverse.io?subject=Supercharger%20for%20Business%20site%20size"

@@ -245,19 +245,17 @@ export function buildCharts(data: DashData, checks: Check[]): ChartModel[] {
     if (t.length) {
       const short = (k: string) => HOST_SHORT[k] ?? { label: data.hostTypes.find((h) => h.key === k)?.label ?? k, who: data.hostTypes.find((h) => h.key === k)?.label ?? k, nm: data.hostTypes.find((h) => h.key === k)?.label ?? k };
       const rows: Track["rows"] = t.map(([k, value]) => ({ label: short(k).label, value, pct: pct(value, classified) }));
-      const rest = open.length - classified;
-      if (rest > 0) rows.push({ label: "Not classified yet", value: rest, pct: "", soft: true });
       const [topKey, topN] = t[0];
       const tied = t.filter(([, n]) => n === topN);
       rows.forEach((r, i) => (r.hi = i < tied.length));
       const lead = tied.length === 2 ? `${short(tied[0][0]).nm} and ${short(tied[1][0]).nm.toLowerCase()} each host` : tied.length > 2 ? `${nf(tied.length)} host types tie at` : `${short(topKey).who} host`;
       out.push({
         id: "hosts",
-        title: `${lead} ${nf(topN)} of the ${nf(classified)} open sites we have classified`,
+        title: `${lead} ${nf(topN)} of ${nf(classified)} open sites`,
         hl: `${nf(topN)} of the ${nf(classified)}`,
-        subtitle: `Host type is EVwire's own reading of the host's name. Percentages are of the ${nf(classified)} classified sites; ${nf(rest)} of ${nf(open.length)} open sites are not classified yet.`,
+        subtitle: "Open US sites by host.",
         asOf: dataAsOf,
-        source: `${srcTesla}; host types by EVwire`,
+        source: srcTesla,
         alt: `Bar chart of open sites by host type. ${short(topKey).label} is first with ${topN}.`,
         spec: { kind: "track", rows },
       });

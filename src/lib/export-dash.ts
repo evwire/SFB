@@ -295,7 +295,7 @@ export function renderDash(d: DashImage): string {
     for (const [o, n] of top.slice(0, 6)) opsList.push([o, d.color(o), n]);
     const rest = other + top.slice(6).reduce((a, q) => a + q[1], 0);
     if (rest) opsList.push(["Other", OTHER_COLOR, rest]);
-    if (none) opsList.push(["Operator not stated", UNKNOWN_COLOR, none]);
+    if (none) opsList.push(["No operator", UNKNOWN_COLOR, none]);
   }
   const lgw = opsList.length ? 340 : 244;
   const opRows = Math.ceil(opsList.length / 2);

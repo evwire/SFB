@@ -5,6 +5,7 @@ import { getProfiles, profileBySlug, seoTitle, seoDescription, profileJsonLd, sh
 import { OpTop, OpFoot, Avatar, ArrowIcon, PlayIcon } from "@/components/profiles/OpChrome";
 import SitesMap, { HeroMap } from "@/components/profiles/SitesMap";
 import { PhotoCredit } from "@/components/PhotoCredit";
+import { readerSource } from "@/lib/reader-source";
 
 export const revalidate = 300;
 export const dynamicParams = false;
@@ -36,7 +37,7 @@ function Facts({ p, asOf }: { p: Profile; asOf: string }) {
   if (!f)
     return (
       <p className="op-nofacts">
-        Tesla&apos;s map lists no open site under this name (as of {asOf}), so this page has no Tesla facts and no map pins.
+        No open sites under this name.
       </p>
     );
   return (
@@ -98,18 +99,16 @@ function Facts({ p, asOf }: { p: Profile; asOf: string }) {
         </div>
       </dl>
       <p className="op-src">
-        {p.toVerify > 0 && p.toVerify === f.sites ? (
-          <span>
-            {p.sourceNote ?? "Source: a Tesla Charging post and supercharge.info. Find Us was not checked."}
-            {f.listedTariff ? " The tariff is not a Find Us pricebook." : ""}
-          </span>
-        ) : (
-          <>
-            <span>Source: Tesla · open customer-owned sites as of {asOf}</span>
-            <span>Energy rate per kWh as Tesla lists it{f.idle ? `; congestion fees ${f.idle} not included` : ""}</span>
-            {p.toVerify > 0 && <span>{p.toVerify === 1 ? "1 site is" : `${p.toVerify} sites are`} still to verify, because Find Us was not checked.</span>}
-          </>
-        )}
+        <span>
+          {readerSource(
+            {
+              sourceNote: p.sourceNote,
+              listedTariff: f.listedTariff,
+              verification: p.toVerify === f.sites ? "To Verify" : "Verified",
+            },
+            asOf
+          )}
+        </span>
       </p>
     </>
   );
@@ -210,9 +209,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
             <div className="op-hv map">
               <HeroMap sites={p.sites} shapes={shapes} vb={p.vb} name={p.name} />
             </div>
-          ) : (
-            <div className="op-hv empty">No photo yet</div>
-          )}
+          ) : null}
         </section>
 
         <Facts p={p} asOf={asOf} />
@@ -221,25 +218,18 @@ export default async function Page({ params }: { params: { slug: string } }) {
           <section className="op-sec" id="sites" aria-labelledby="h-sites">
             <div className="op-sh">
               <h2 id="h-sites">Sites</h2>
-              <p>
-                {p.toVerify === 0
-                  ? "Each pin is one site on Tesla's map"
-                  : p.toVerify === p.sites.length
-                    ? "Each pin is one site. Tesla Find Us was not checked."
-                    : "Each pin is one site. Some were added while Find Us could not be checked."}
-              </p>
             </div>
             <SitesMap sites={p.sites} shapes={shapes} vb={p.vb} eu={p.region === "eu"} withMap={!!photo} name={p.name} />
           </section>
         )}
 
-        <section className="op-sec" id="story" aria-labelledby="h-story">
+        {p.stories.length > 0 && <section className="op-sec" id="story" aria-labelledby="h-story">
           <div className="op-sh">
             <h2 id="h-story">In EVwire stories</h2>
             {p.stories.length > 0 && (
               <p>
                 {plural(p.stories.length, "article")} · {fmtDay(p.stories[0].date)}
-                {p.stories.length > 1 ? ` – ${fmtDay(p.stories[p.stories.length - 1].date)}` : ""}
+                {p.stories.length > 1 ? ` to ${fmtDay(p.stories[p.stories.length - 1].date)}` : ""}
               </p>
             )}
           </div>
@@ -273,19 +263,13 @@ export default async function Page({ params }: { params: { slug: string } }) {
                 </article>
               ))}
             </div>
-          ) : (
-            <p className="op-none">
-              <i aria-hidden="true" />
-              No EVwire story yet.
-            </p>
-          )}
-        </section>
+          ) : null}
+        </section>}
 
         {!plain && (p.photos.length > 1 || (p.photos.length === 1 && !photo)) && (
           <section className="op-sec" aria-labelledby="h-photos">
             <div className="op-sh">
               <h2 id="h-photos">Photos</h2>
-              <p>{p.photos.length}</p>
             </div>
             <div className="op-gal" tabIndex={0} aria-label={`Photos of ${p.name}`}>
               {p.photos.map((ph) => (

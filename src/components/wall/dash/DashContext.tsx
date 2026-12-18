@@ -201,7 +201,7 @@ export function DashProvider({ data, children }: { data: DashData; children: Rea
   const chips: Chip[] = [];
   for (const op of f.operators)
     chips.push({ key: `op-${op}`, label: op, off: () => setF((o) => { const rest = o.operators.filter((x) => x !== op); return { ...o, operators: rest, ...(rest.length ? null : { colorBy: "status" as const }) }; }) });
-  if (f.state) chips.push({ key: "state", label: f.region === "eu" ? countryName(f.state) ?? f.state : f.state === "US" ? "State not stated" : US_STATES.find((x) => x.abbr === f.state)?.name ?? f.state, off: () => set({ state: null }) });
+  if (f.state) chips.push({ key: "state", label: f.region === "eu" ? countryName(f.state) ?? f.state : f.state === "US" ? "No state" : US_STATES.find((x) => x.abbr === f.state)?.name ?? f.state, off: () => set({ state: null }) });
   if (f.host) chips.push({ key: "host", label: data.hostTypes.find((h) => h.key === f.host)?.label ?? f.host, off: () => set({ host: null }) });
   if (f.minStalls) chips.push({ key: "min", label: `${f.minStalls}+ stalls`, off: () => set({ minStalls: 0 }) });
   if (f.covered) chips.push({ key: "covered", label: "Covered by EVwire", off: () => set({ covered: false }) });
