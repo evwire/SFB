@@ -288,7 +288,7 @@ function Panel({ s }: { s: DSite }) {
           {s.wrapKind === "art" && <span className="dz-tag plain">Art wrap</span>}
           {s.wrapKind === "brand" && <span className="dz-tag plain">Logo wrap</span>}
         </div>
-        <h3>{s.name}</h3>
+        <h3 title={s.name}>{s.name}</h3>
         {place && <p className="dz-place">{place}</p>}
         <dl className="dz-facts">
           {have.map(([k, v]) => (
