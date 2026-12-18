@@ -14,6 +14,8 @@ export function readerSource(s: SourceBits, teslaAsOf: string): string {
   if (s.listedTariff) {
     return "Source: Tesla open data (Netherlands), 15 Dec 2026";
   }
+  const posted = note.match(/Tesla post checked (\d{1,2} [A-Z][a-z]{2} \d{4})/);
+  if (posted) return `Source: Tesla, ${posted[1]}`;
   if (s.verification === "To Verify") {
     return "Source: Tesla, 15 Dec 2026";
   }
