@@ -43,3 +43,13 @@ Promotion (`--promote` or `promote.sh <snapshot>`) copies the four files and
 
 Mac: the WebKit tools under `data/tesla-ownership-pull/` and `npm run pricing:pull` are
 unchanged. `pull-open.mjs --engine webkit` also works there (headed by default).
+
+
+## Load policy and window guard (2026-12-15)
+
+- One visit per window: the pull opens the public Find Us map page once and reuses the map data that page loads itself. Detail pages are read only for new or changed pins, baseline ids missing from the map, extra ids, and a rotating slice of 20 (oldest prices first). Typical run: about 30 to 40 requests instead of about 122.
+- Fixed 2.5 s spacing, hard budget of 60 requests, and the run stops at the first refusal (exit 3) instead of retrying.
+- run-weekly.sh allows one Tesla attempt per 20 h (state in /workspace/sfb-boxpull/state). Blocked attempts count too.
+- Browsers live in PLAYWRIGHT_BROWSERS_PATH=/workspace/sfb-pw-browsers so a replaced box keeps them. Every pull-summary.json records the browser build, request count and, when refused, the refused URL, status, Akamai reference number and a few response headers (never cookies). pull.log also gets the visible `Reference #` text line and nothing else from the error page.
+- Extra ids: put findus ids (one per line, or any JSON or text with tesla.com/findus?location=<id> links, such as saved @teslacharging posts) in /workspace/sfb-boxpull/state/extra-ids.txt. They are detail-checked and listed under extra_results for review; they join the open layer only when the map also shows them open Customer Owned.
+- Exit codes: 0 OK, 1 error, 3 BLOCKED, 4 SKIPPED (window guard), 5 PARTIAL.
