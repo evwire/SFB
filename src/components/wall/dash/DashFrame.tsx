@@ -290,6 +290,7 @@ function Panel({ s }: { s: DSite }) {
         </div>
         <h3 title={s.name}>{s.name}</h3>
         {place && <p className="dz-place">{place}</p>}
+        {s.builder && s.builder !== s.operator && <p className="dz-note">Built by {s.builder}</p>}
         <dl className="dz-facts">
           {have.map(([k, v]) => (
             <Fact key={k} k={k} v={v} />

@@ -16,7 +16,7 @@ import { countryName } from "./country-name";
 export const SITE = "https://sfb.evwire.com";
 export const FRANCIS = "Francis Energy";
 
-export type OpSite = Pick<DSite, "id" | "name" | "host" | "city" | "state" | "country" | "stalls" | "kw" | "teslaRate" | "otherRate" | "idleFee" | "listedTariff" | "sourceNote" | "url" | "x" | "y" | "address"> & { n: number };
+export type OpSite = Pick<DSite, "id" | "name" | "host" | "builder" | "city" | "state" | "country" | "stalls" | "kw" | "teslaRate" | "otherRate" | "idleFee" | "listedTariff" | "sourceNote" | "url" | "x" | "y" | "address"> & { n: number };
 export type OpStory = SArticle & { quotes: { text: string; speaker: string | null; excerpt: boolean }[] };
 export type Range = { lo: number; hi: number; cur: string | null } | null;
 export type Profile = {
@@ -122,7 +122,7 @@ export function getProfiles(dash: DashData): Profile[] {
     const ids = new Set(raw.map((s) => s.id));
     const sorted = [...raw].sort((a, b) => (b.stalls ?? 0) - (a.stalls ?? 0) || a.name.localeCompare(b.name));
     const sites: OpSite[] = sorted.map((s, i) => ({
-      n: i + 1, id: s.id, name: s.name, host: s.host && s.host !== s.operator ? s.host : null, city: s.city, state: s.state, country: s.country,
+      n: i + 1, id: s.id, name: s.name, host: s.host && s.host !== s.operator ? s.host : null, builder: s.builder && s.builder !== s.operator ? s.builder : null, city: s.city, state: s.state, country: s.country,
       stalls: s.stalls, kw: s.kw, teslaRate: s.teslaRate, otherRate: s.otherRate, idleFee: s.idleFee, listedTariff: s.listedTariff, sourceNote: s.sourceNote, url: s.url, x: s.x, y: s.y, address: s.address,
     }));
     const st = stops.filter((s) => !s.chapter && s.siteIds.some((id) => ids.has(id)));

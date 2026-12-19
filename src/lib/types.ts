@@ -68,6 +68,8 @@ export type Site = {
   operator: string | null;
   host: string | null;
   hostType: string | null;
+  /** Who built the site, when that is not the operator. Null when unknown. */
+  builder: string | null;
   address: string | null;
   city: string | null;
   state: string;

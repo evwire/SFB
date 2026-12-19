@@ -26,6 +26,7 @@ export type DSite = {
   operator: string | null;
   host: string | null;
   hostType: string | null; // key from host_types.json, null when not classified
+  builder: string | null;
   city: string | null;
   state: string;
   country: string | null;
@@ -226,6 +227,7 @@ export async function getDashData(): Promise<DashData> {
       operator: s.operator,
       host: s.host,
       hostType: ht && ht !== "unclassified" ? ht : null,
+      builder: s.builder,
       city: s.city,
       state: s.state,
       country: s.country ?? null,

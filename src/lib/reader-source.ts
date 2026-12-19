@@ -8,6 +8,9 @@ export type SourceBits = {
 
 export function readerSource(s: SourceBits, teslaAsOf: string): string {
   const note = s.sourceNote ?? "";
+  if (/Tesla post 17 Dec 2026; US DOE AFDC checked 19 Dec 2026/.test(note)) {
+    return "Source: Tesla, 17 Dec 2026. Address and host from the US Department of Energy charger registry, 19 Dec 2026";
+  }
   if (/AFDC|Department of Energy/i.test(note)) {
     return "Source: US Department of Energy charger registry, 15 Dec 2026";
   }
