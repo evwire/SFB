@@ -1663,6 +1663,22 @@
    "name": "Oklahoma City, OK - Northwest 23rd Street",
    "wrap": false,
    "wallGroup": null
+  },
+  {
+   "id": 2105,
+   "siteId": "495753",
+   "src": "/wall/t2105.webp",
+   "thumb": "/wall/t2105s.webp",
+   "w": 1200,
+   "h": 900,
+   "focus": "50% 50%",
+   "alt": "Tesla photo of the Supercharger at Dallas, TX - South Saint Augustine Drive, posted 19 Dec 2026",
+   "credit": "Tesla (@teslacharging)",
+   "creditHref": "https://x.com/TeslaCharging/status/2134114004671119380",
+   "url": "https://x.com/TeslaCharging/status/2134114004671119380",
+   "name": "Dallas, TX - South Saint Augustine Drive",
+   "wrap": false,
+   "wallGroup": null
   }
  ]
 }

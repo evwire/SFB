@@ -569,6 +569,7 @@ export default function MapExplorer({
                 <div><dt>Status</dt><dd><span style={{ color: STATUS_STYLE[selected.status].color }} aria-hidden="true">{STATUS_STYLE[selected.status].glyph}</span> {STATUS_STYLE[selected.status].label}</dd></div>
                 {selected.operator && <div><dt>Operator</dt><dd>{selected.operator}</dd></div>}
                 {selected.host && selected.host !== selected.operator && <div><dt>Host</dt><dd>{selected.host}</dd></div>}
+                {selected.builder && selected.builder !== selected.operator && <div><dt>Builder</dt><dd>Built by {selected.builder}</dd></div>}
                 {selected.stalls != null && <div><dt>Stalls</dt><dd>{selected.stalls}</dd></div>}
                 {selected.hardware && <div><dt>Hardware</dt><dd>{selected.hardware}</dd></div>}
                 {selected.powerKw != null && <div><dt>Power</dt><dd>{selected.powerKw} kW</dd></div>}

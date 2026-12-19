@@ -49,7 +49,7 @@ export default function SitesMap({ sites, shapes, vb, eu, withMap, name }: { sit
               <span className="n" aria-hidden="true">{s.n}</span>
               <span>
                 <b>{s.name}</b>
-                <span className="sm">{[s.host, eu ? s.city : s.city ? `${s.city}, ${s.state}` : s.state].filter(Boolean).join(" · ")}</span>
+                <span className="sm">{[s.host, s.builder ? `Built by ${s.builder}` : null, eu ? s.city : s.city ? `${s.city}, ${s.state}` : s.state].filter(Boolean).join(" · ")}</span>
               </span>
               <span className="r">
                 <span>
