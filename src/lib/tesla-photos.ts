@@ -25,8 +25,8 @@ export type TeslaPhoto = {
 
 export const teslaPhotos = (data as { photos: TeslaPhoto[] }).photos;
 
-/** Wall tiles that fly to a Find Us pin. AC Customs is on the wall only, so it is left out. */
+/** Wall tiles that fly to a site pin when that site is on the map. */
 export const teslaFlightSites: Record<number, string> = {};
 for (const p of teslaPhotos) {
-  if (p.wallGroup && /^\d+$/.test(p.siteId)) teslaFlightSites[p.id] = p.siteId;
+  if (p.wallGroup) teslaFlightSites[p.id] = p.siteId;
 }

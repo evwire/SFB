@@ -154,7 +154,7 @@ const CARDS: CardDef[] = [
   { name: "Alpharetta", noun: "A city, for its police fleet", ids: ["481260"], arts: [2], photo: 28 },
   { name: "Courtyard, Fredericksburg", noun: "A courtyard venue with a dog park", ids: ["481359"], arts: [3], photo: null },
   { name: "Diamonds by Raymond Lee", noun: "A luxury jeweller", ids: ["484317"], arts: [4], photo: 26 },
-  { name: "AC Customs", noun: "A Kansas business with a rare V3 site", ids: [], arts: [5], photo: 33, place: "Belleville, KS" },
+  { name: "AC Customs", noun: "A Kansas business with a rare V3 site", ids: ["ac-customs-belleville-ks"], arts: [5], photo: 33, place: "Belleville, KS" },
   { name: "Genoa Golf Club", noun: "A golf club", ids: ["463680"], arts: [7], photo: null },
   { name: "Nanuet Town Centre", noun: "A town centre, developed by EVIO", ids: ["487202"], arts: [8, 11], photo: 48 },
   { name: "ChargedEV Hubs, Norcross", noun: "A mall, funded by investors", ids: ["487103"], arts: [9, 33], photo: 135 },

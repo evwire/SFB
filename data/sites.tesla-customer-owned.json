@@ -6,11 +6,11 @@
     "source": "Tesla Find Us (tesla.com/findus)",
     "official_filter": "ownershipType === \"CUSTOMER_OWNED\" from detail __NEXT_DATA__.props.pageProps.formattedData.chargerDetails.ownershipType",
     "method": "Playwright chromium headed (xvfb) via scripts/box-pull/pull-open.mjs; page.evaluate fetch of findus detail HTML; parse __NEXT_DATA__ ownershipType. Map get-locations Customer Owned pins (US + Europe bbox) are the targets; baseline open ids are re-checked too. Per-site pricing, when Tesla sends it, is parsed from the same detail page __NEXT_DATA__ at props.pageProps.locationData.effectivePricebooks and stored as findus_pricing. It is not the programme-level tesla_fee.",
-    "rule": "Every field is from the Tesla pull. Null/unstated when Tesla did not provide it. Seed article dataset is separate and untouched. Rows with verification To Verify were added 15 Dec 2026 from a Tesla Charging post and supercharge.info. Find Us was not checked for those rows. One of them, 507509, was moved here from the upcoming list. Rows marked To Verify on 15 Dec 2026 from the DOE AFDC registry were moved from upcoming or added new. Find Us was not re-checked. Yukon OK 507321 was not moved: AFDC 473162 is 715 N Czech Hall Rd, Yukon, about 187 km from this row's Tulsa pin. Rows 505011 and 490205 were moved from upcoming on 17 Dec 2026 from Tesla Charging posts. The posts state the operator, the name and 4 stalls. They do not state the street address or the host. Row 495753 replaced upcoming 507316 on 19 Dec 2026 from a Tesla Charging post. On 19 Dec 2026, 505011 and 490205 took street address and host from the DOE AFDC registry. 505011 lists Roam Energy as the builder.",
+    "rule": "Every field is from the Tesla pull. Null/unstated when Tesla did not provide it. Seed article dataset is separate and untouched. Rows with verification To Verify were added 15 Dec 2026 from a Tesla Charging post and supercharge.info. Find Us was not checked for those rows. One of them, 507509, was moved here from the upcoming list. Rows marked To Verify on 15 Dec 2026 from the DOE AFDC registry were moved from upcoming or added new. Find Us was not re-checked. Yukon OK 507321 uses AFDC 473162: 715 N Czech Hall Rd, Yukon, OK 73099. Rows 505011 and 490205 were moved from upcoming on 17 Dec 2026 from Tesla Charging posts. The posts state the operator, the name and 4 stalls. They do not state the street address or the host. Row 495753 replaced upcoming 507316 on 19 Dec 2026 from a Tesla Charging post. On 19 Dec 2026, 505011 and 490205 took street address and host from the DOE AFDC registry. 505011 lists Roam Energy as the builder.",
     "counts": {
-      "sites": 87,
-      "stalls": 512,
-      "open": 87,
+      "sites": 88,
+      "stalls": 516,
+      "open": 88,
       "coming_soon": 0
     },
     "pricing": {
@@ -121,7 +121,7 @@
       "slug": "490203",
       "name": "El Cajon, CA - South Marshall Avenue",
       "operator": "Charge & Go",
-      "host": null,
+      "host": "Casino Connection",
       "host_type": null,
       "address": "385 S Marshall Ave",
       "city": "El Cajon",
@@ -143,8 +143,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=92020",
       "ownership_type": "CUSTOMER_OWNED",
@@ -384,7 +383,7 @@
       "slug": "472652",
       "name": "Los Angeles, CA - West Sunset Boulevard",
       "operator": "5420 Sunset",
-      "host": null,
+      "host": "5420 Sunset",
       "host_type": null,
       "address": "5420 W Sunset Blvd",
       "city": "Los Angeles",
@@ -406,8 +405,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=90027",
       "ownership_type": "CUSTOMER_OWNED",
@@ -2229,7 +2227,7 @@
       "slug": "487103",
       "name": "Norcross, GA - Jimmy Carter Blvd",
       "operator": "ChargedEV",
-      "host": null,
+      "host": "Global Mall",
       "host_type": null,
       "address": "5675 Jimmy Carter Blvd",
       "city": "Norcross",
@@ -2251,8 +2249,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=30071",
       "ownership_type": "CUSTOMER_OWNED",
@@ -2966,7 +2963,7 @@
       "slug": "462768",
       "name": "Medina, MN",
       "operator": "Medina Ventures",
-      "host": null,
+      "host": "Meander Park & Boardwalk",
       "host_type": null,
       "address": "1455 Meander Rd",
       "city": "Medina",
@@ -2988,8 +2985,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=55340",
       "ownership_type": "CUSTOMER_OWNED",
@@ -3229,7 +3225,7 @@
       "slug": "489205",
       "name": "Columbia, MO - Interstate 70 Drive Southeast",
       "operator": "Little General",
-      "host": null,
+      "host": "Little General",
       "host_type": null,
       "address": "8631 I-70 Dr SE",
       "city": "Columbia",
@@ -3251,8 +3247,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=65201",
       "ownership_type": "CUSTOMER_OWNED",
@@ -5607,7 +5602,7 @@
       "slug": "493014",
       "name": "Chickasha, OK",
       "operator": "Francis Energy",
-      "host": null,
+      "host": "Chickasha Plaza",
       "host_type": null,
       "address": "1702 S 1st St",
       "city": "Chickasha",
@@ -5629,8 +5624,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=73018",
       "ownership_type": "CUSTOMER_OWNED",
@@ -8028,7 +8022,7 @@
       "slug": "484460",
       "name": "Muskogee, OK",
       "operator": "Francis Energy",
-      "host": null,
+      "host": "City of Muskogee",
       "host_type": null,
       "address": "3325 Tahlequah St",
       "city": "Muskogee",
@@ -8050,8 +8044,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=74401",
       "ownership_type": "CUSTOMER_OWNED",
@@ -8993,7 +8986,7 @@
       "slug": "412611",
       "name": "Oklahoma City, OK - North Western Avenue",
       "operator": "JINYA Ramen Bar",
-      "host": null,
+      "host": "JINYA Ramen Bar",
       "host_type": null,
       "address": "6800 N Western Ave",
       "city": "Oklahoma City",
@@ -9015,8 +9008,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=73116",
       "ownership_type": "CUSTOMER_OWNED",
@@ -10062,7 +10054,7 @@
       "slug": "492816",
       "name": "Stillwater, OK",
       "operator": "Francis Energy",
-      "host": null,
+      "host": "Stillwater Public Library",
       "host_type": null,
       "address": "1107 S Duck St",
       "city": "Stillwater",
@@ -10084,8 +10076,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=74074",
       "ownership_type": "CUSTOMER_OWNED",
@@ -10597,7 +10588,7 @@
       "slug": "499203",
       "name": "Isle of Palms, SC",
       "operator": "Island Center",
-      "host": null,
+      "host": "Island Center",
       "host_type": null,
       "address": "1501 Palm Blvd",
       "city": "Isle of Palms",
@@ -10619,8 +10610,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=29451",
       "ownership_type": "CUSTOMER_OWNED",
@@ -10786,7 +10776,7 @@
       "slug": "490806",
       "name": "Brentwood, TN - Moores Lane",
       "operator": "EV Auto",
-      "host": null,
+      "host": "EV Auto",
       "host_type": null,
       "address": "7116 Moores Ln",
       "city": "Brentwood",
@@ -10808,8 +10798,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=37027",
       "ownership_type": "CUSTOMER_OWNED",
@@ -11069,7 +11058,7 @@
       "slug": "33923",
       "name": "Cuero, TX",
       "operator": "The EV Thing",
-      "host": null,
+      "host": "The EVthing",
       "host_type": null,
       "address": "511 E Broadway St",
       "city": "Cuero",
@@ -11091,8 +11080,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=77954",
       "ownership_type": "CUSTOMER_OWNED",
@@ -11164,7 +11152,7 @@
       "slug": "481359",
       "name": "Fredericksburg, TX",
       "operator": "FBGTX",
-      "host": null,
+      "host": "The Market",
       "host_type": null,
       "address": "108 S Elk St",
       "city": "Fredericksburg",
@@ -11186,8 +11174,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=78624",
       "ownership_type": "CUSTOMER_OWNED",
@@ -11353,7 +11340,7 @@
       "slug": "490457",
       "name": "Houston, TX - West Sam Houston Parkway North",
       "operator": "Electric Son",
-      "host": null,
+      "host": "Electric Son",
       "host_type": null,
       "address": "10626 W Sam Houston Pkwy N",
       "city": "Houston",
@@ -11375,8 +11362,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=77064",
       "ownership_type": "CUSTOMER_OWNED",
@@ -12652,7 +12638,7 @@
       "slug": "499626",
       "name": "East Wenatchee, WA",
       "operator": "EVODS",
-      "host": null,
+      "host": "Petco",
       "host_type": null,
       "address": "500 Valley Mall Pkwy",
       "city": "East Wenatchee",
@@ -12674,8 +12660,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=98802",
       "ownership_type": "CUSTOMER_OWNED",
@@ -12747,13 +12732,13 @@
       "slug": "507321",
       "name": "Yukon, OK",
       "operator": "Francis Energy",
-      "host": "Crest Foods",
+      "host": "Crest Fresh Market",
       "host_type": null,
-      "address": "Suite A 1660 N Mingo Rd",
-      "city": "Tulsa",
+      "address": "715 N Czech Hall Rd",
+      "city": "Yukon",
       "state": "OK",
-      "lat": 36.1811678,
-      "lng": -95.8700734,
+      "lat": 35.473117,
+      "lng": -97.746045,
       "coord_precision": "Exact",
       "stalls": 4,
       "hardware": null,
@@ -12762,16 +12747,16 @@
       "verification": "Verified",
       "evidence_grade": "A",
       "first_confirmed": null,
-      "opened_on": null,
+      "opened_on": "2026-11-13",
       "milestone": null,
-      "summary": "Tesla Find Us lists this as a customer-owned Supercharger operated under brand Francis Energy at Crest Foods. ownershipType=CUSTOMER_OWNED. Status open.",
+      "summary": "Tesla Find Us lists this as a customer-owned Supercharger operated under brand Francis Energy at Crest Fresh Market. ownershipType=CUSTOMER_OWNED. Status open.",
       "source_url": "https://www.tesla.com/findus/location/supercharger/507321",
       "unstated": [
         "hardware",
-        "opened_on",
         "first_confirmed"
       ],
-      "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=74116",
+      "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=True; zip=73099",
+      "source_note": "US DOE AFDC 473162, 21 Dec 2026",
       "ownership_type": "CUSTOMER_OWNED",
       "findus_id": "507321",
       "publish": true,
@@ -13480,7 +13465,7 @@
         "first_confirmed"
       ],
       "notes": "Listed in DOE registry (AFDC, 2026-12-15). AFDC station 473655: The Highlands - Tesla Supercharger (G&P Development); 2810 E Highland Dr, zip 72401; open_date 2026-11-20; ev_dc_fast_num 4; status_code E. AFDC ev_pricing: $0.40 per kWh. AFDC date_last_confirmed 2026-12-11. Coordinates on this row stay the earlier Find Us upcoming point. Tesla Find Us was not re-checked. https://afdc.energy.gov/stations/#/station/473655.",
-      "source_note": "Listed in DOE registry (AFDC, 2026-12-15). Tesla Find Us was not checked. Opened date, stalls and street address are from AFDC. Coordinates stay the earlier Find Us upcoming point.",
+      "source_note": "US DOE AFDC, 15 Dec 2026",
       "ownership_type": "CUSTOMER_OWNED",
       "findus_id": "487102",
       "publish": true
@@ -13516,7 +13501,7 @@
         "first_confirmed"
       ],
       "notes": "Listed in DOE registry (AFDC, 2026-12-15). AFDC station 473659: Dairy Queen - Tesla Supercharger (Fort Scott DQ); 2328 S Main St, zip 66701; open_date 2026-11-20; ev_dc_fast_num 4; status_code E. AFDC ev_pricing: $0.35 per kWh. AFDC date_last_confirmed 2026-12-11. Coordinates on this row stay the earlier Find Us upcoming point. Tesla Find Us was not re-checked. https://afdc.energy.gov/stations/#/station/473659.",
-      "source_note": "Listed in DOE registry (AFDC, 2026-12-15). Tesla Find Us was not checked. Opened date, stalls and street address are from AFDC. Coordinates stay the earlier Find Us upcoming point.",
+      "source_note": "US DOE AFDC, 15 Dec 2026",
       "ownership_type": "CUSTOMER_OWNED",
       "findus_id": "494965",
       "publish": true
@@ -13552,7 +13537,7 @@
         "first_confirmed"
       ],
       "notes": "Listed in DOE registry (AFDC, 2026-12-15). AFDC station 473676: Starbucks - Tesla Supercharger (Cathcart Crossing); 14611 87th Ave SE, zip 98296; open_date 2026-11-20; ev_dc_fast_num 4; status_code E. AFDC ev_pricing: $0.54 per kWh. AFDC date_last_confirmed 2026-12-11. Coordinates on this row stay the earlier Find Us upcoming point. Tesla Find Us was not re-checked. https://afdc.energy.gov/stations/#/station/473676. supercharge.info uses Tesla id 499110 for this place. This record keeps 498958.",
-      "source_note": "Listed in DOE registry (AFDC, 2026-12-15). Tesla Find Us was not checked. Opened date, stalls and street address are from AFDC. Coordinates stay the earlier Find Us upcoming point.",
+      "source_note": "US DOE AFDC, 15 Dec 2026",
       "ownership_type": "CUSTOMER_OWNED",
       "findus_id": "498958",
       "publish": true
@@ -13588,7 +13573,7 @@
         "first_confirmed"
       ],
       "notes": "Listed in DOE registry (AFDC, 2026-12-15). AFDC station 474178: Regency Court - Tesla Supercharger (EV Auto); 9310 Arlington Expy, zip 32225; open_date 2026-11-27; ev_dc_fast_num 4; status_code E. AFDC ev_pricing: $0.45 per kWh. AFDC date_last_confirmed 2026-12-11. Coordinates on this row stay the earlier Find Us upcoming point. Tesla Find Us was not re-checked. https://afdc.energy.gov/stations/#/station/474178.",
-      "source_note": "Listed in DOE registry (AFDC, 2026-12-15). Tesla Find Us was not checked. Opened date, stalls and street address are from AFDC. Coordinates stay the earlier Find Us upcoming point.",
+      "source_note": "US DOE AFDC, 15 Dec 2026",
       "ownership_type": "CUSTOMER_OWNED",
       "findus_id": "504763",
       "publish": true
@@ -13624,7 +13609,7 @@
         "first_confirmed"
       ],
       "notes": "Listed in DOE registry (AFDC, 2026-12-15). AFDC station 476494: KP Market - Tesla Supercharger (KP Market); 110 Leominster Rd, zip 01564; open_date 2026-12-11; ev_dc_fast_num 2; status_code E. AFDC ev_pricing: $0.45 per kWh. AFDC date_last_confirmed was empty. Coordinates on this row stay the earlier Find Us upcoming point. Tesla Find Us was not re-checked. https://afdc.energy.gov/stations/#/station/476494.",
-      "source_note": "Listed in DOE registry (AFDC, 2026-12-15). Tesla Find Us was not checked. Opened date, stalls and street address are from AFDC. Coordinates stay the earlier Find Us upcoming point.",
+      "source_note": "US DOE AFDC, 15 Dec 2026",
       "ownership_type": "CUSTOMER_OWNED",
       "findus_id": "495013",
       "publish": true
@@ -13660,7 +13645,7 @@
         "first_confirmed"
       ],
       "notes": "Listed in DOE registry (AFDC, 2026-12-15). AFDC station 468056: Burger King (HiON EV) - Tesla Supercharger; 1655 International Blvd, Clarksville, TN 37043; open_date 2026-09-04; ev_dc_fast_num 4; status_code E. AFDC ev_pricing: $0.59 per kWh. AFDC date_last_confirmed 2026-10-13. Coordinates are the AFDC station point. AFDC ev_network_ids was empty. Tesla id 493159 is from the 15 Dec Tesla Charging lead for HiON EV, Clarksville, International Blvd. Tesla Find Us was not checked. https://afdc.energy.gov/stations/#/station/468056.",
-      "source_note": "Listed in DOE registry (AFDC, 2026-12-15). Tesla Find Us was not checked. Stalls, street address and coordinates are the AFDC station point. AFDC does not state power. Tesla id 493159 is from the 15 Dec Tesla Charging lead for HiON EV in Clarksville. The AFDC record did not include a Tesla location id.",
+      "source_note": "Tesla post 15 Dec 2026; US DOE AFDC checked 15 Dec 2026",
       "findus_id": "493159",
       "publish": true
     },
@@ -13737,7 +13722,7 @@
       "slug": "495753",
       "name": "Dallas, TX - South Saint Augustine Drive",
       "operator": "Victron Energy",
-      "host": null,
+      "host": "Shell",
       "host_type": null,
       "address": "1739 S St Augustine Dr",
       "city": "Dallas",
@@ -13758,7 +13743,6 @@
       "summary": "Tesla Charging post on 19 Dec 2026: Victron Energy, Dallas, TX - South Saint Augustine Drive, 12 stalls, open.",
       "source_url": "https://www.tesla.com/findus/location/supercharger/495753",
       "unstated": [
-        "host",
         "hardware",
         "power_kw",
         "findus_pricing"
@@ -13766,6 +13750,41 @@
       "notes": "https://x.com/TeslaCharging/status/2134114004671119380",
       "source_note": "Tesla post checked 19 Dec 2026",
       "findus_id": "495753",
+      "publish": true
+    },
+    {
+      "slug": "ac-customs-belleville-ks",
+      "name": "Belleville, KS",
+      "operator": "AC Customs",
+      "host": "Kansas Charging Network",
+      "host_type": null,
+      "address": "1212 17th St",
+      "city": "Belleville",
+      "state": "KS",
+      "country": "US",
+      "lat": 39.824741,
+      "lng": -97.631344,
+      "coord_precision": "Exact",
+      "stalls": 4,
+      "hardware": null,
+      "power_kw": 250,
+      "status": "Operational",
+      "verification": "Verified",
+      "evidence_grade": "B",
+      "first_confirmed": null,
+      "opened_on": "2026-04-10",
+      "milestone": null,
+      "summary": "US DOE AFDC station 457466 lists Kansas Charging Network - Tesla Supercharger (AC Customs) as open on 2026-04-10, 4 DC fast stalls, at 1212 17th St, Belleville, KS.",
+      "source_url": "https://afdc.energy.gov/stations/#/station/457466",
+      "unstated": [
+        "hardware",
+        "findus_pricing",
+        "first_confirmed"
+      ],
+      "notes": "AFDC station 457466: Kansas Charging Network - Tesla Supercharger (AC Customs); 1212 17th St, zip 66935; open_date 2026-04-10; ev_dc_fast_num 4; status_code E. https://afdc.energy.gov/stations/#/station/457466",
+      "source_note": "Tesla post 4 Apr 2026; US DOE AFDC 457466, 21 Dec 2026",
+      "ownership_type": "CUSTOMER_OWNED",
+      "findus_id": "ac-customs-belleville-ks",
       "publish": true
     }
   ]

@@ -17,8 +17,7 @@ import type { FeedItem, Site } from "./types";
  *    identifies one Find Us site (Genoa Golf Club → Carson City, NV).
  * 5. Explicit extras below for newer tag posts that name a site clearly but are not yet
  *    in sites.seed.json. Pipeline / programme / multi-site pieces are left unmatched.
- * 6. Articles with no honest Find Us pin stay unmatched (e.g. Belleville KS absent from
- *    the Tesla pull; EVIO May piece with no city).
+ * 6. Articles with no honest Find Us pin stay unmatched (e.g. EVIO May piece with no city).
  */
 
 export const COVERED_COLOR = "#D97706"; // BRAND amber
