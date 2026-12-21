@@ -1408,7 +1408,7 @@
       "slug": "500806",
       "name": "Chepstow, UK",
       "operator": "EV OTM",
-      "host": null,
+      "host": "EV On The Move",
       "host_type": null,
       "address": "Junction 2 M48",
       "city": "Chepstow",
@@ -1431,8 +1431,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=true; zip=NP16 6UP; country=GB",
       "ownership_type": "CUSTOMER_OWNED",
@@ -2101,7 +2100,7 @@
       "operator": "EV OTM",
       "host": "EV On The Move",
       "host_type": null,
-      "address": "N/A Nitshill Road",
+      "address": "Nitshill Road",
       "city": "Glasgow",
       "state": "GB",
       "country": "GB",
@@ -2214,7 +2213,7 @@
       "slug": "500506",
       "name": "Stepps, UK",
       "operator": "EV OTM",
-      "host": null,
+      "host": "EV On The Move",
       "host_type": null,
       "address": "J3 M80",
       "city": "Glasgow",
@@ -2237,8 +2236,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=true; zip=G33 6DE; country=GB",
       "ownership_type": "CUSTOMER_OWNED",
@@ -3250,7 +3248,7 @@
       "slug": "493454",
       "name": "London, UK - Camberwell Road",
       "operator": "EV OTM",
-      "host": null,
+      "host": "EV On The Move",
       "host_type": null,
       "address": "96-106 Camberwell Rd",
       "city": "London",
@@ -3273,8 +3271,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=true; zip=SE5 0EG; country=GB",
       "ownership_type": "CUSTOMER_OWNED",
@@ -3366,7 +3363,7 @@
       "slug": "492867",
       "name": "London, UK - Streatham High Road",
       "operator": "EV OTM",
-      "host": null,
+      "host": "EV On The Move",
       "host_type": null,
       "address": "275 Streatham High Rd",
       "city": "London",
@@ -3389,8 +3386,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=true; zip=SW16 3BS; country=GB",
       "ownership_type": "CUSTOMER_OWNED",
@@ -3712,7 +3708,7 @@
       "slug": "493073",
       "name": "Trent Bridge, UK",
       "operator": "EV OTM",
-      "host": null,
+      "host": "EV On The Move",
       "host_type": null,
       "address": "160 London Rd",
       "city": "Nottingham",
@@ -3735,8 +3731,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=true; zip=NG2 3BS; country=GB",
       "ownership_type": "CUSTOMER_OWNED",
@@ -4173,9 +4168,9 @@
       "slug": "500756",
       "name": "Telford, UK - Shawbirch Cross Roads",
       "operator": "EV OTM",
-      "host": null,
+      "host": "EV On The Move",
       "host_type": null,
-      "address": "0 Shawbirch Cross Rds",
+      "address": "Shawbirch Cross Rds",
       "city": "Telford",
       "state": "GB",
       "country": "GB",
@@ -4196,8 +4191,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=true; zip=TF1 3QA; country=GB",
       "ownership_type": "CUSTOMER_OWNED",
@@ -4749,7 +4743,7 @@
       "slug": "503414",
       "name": "Basildon, UK",
       "operator": "EV OTM",
-      "host": null,
+      "host": "EV On The Move",
       "host_type": null,
       "address": "1000 Arterial Rd",
       "city": "Basildon",
@@ -4772,8 +4766,7 @@
       "unstated": [
         "hardware",
         "opened_on",
-        "first_confirmed",
-        "host"
+        "first_confirmed"
       ],
       "notes": "Tesla Find Us detail: ownershipType=CUSTOMER_OWNED; mapOwnershipType=Customer Owned; locationType=party; openToNonTeslas=true; zip=SS14 3HZ; country=GB",
       "ownership_type": "CUSTOMER_OWNED",
