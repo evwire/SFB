@@ -101,12 +101,14 @@ export const PHOTO_SITE: Record<number, string> = {
   28: "481260",
   157: "472503",
   62: "484160",
+  33: "ac-customs-belleville-ks",
 };
 
 /** The photo that becomes the pin when a site has several. */
 const COVER: Record<string, number> = {
   "490806": 107, "499203": 89, "58992": 142, "490457": 115, "490529": 154, "487202": 48, "487103": 135,
   "495547": 84, "484317": 26, "499626": 138, "488570": 70, "481260": 28, "472503": 157, "484160": 62,
+  "ac-customs-belleville-ks": 2023,
 };
 
 /** EVwire stories per site, from the wall's curated cards. */
@@ -114,6 +116,7 @@ const CARD_ARTICLES: Record<string, number[]> = {
   "481260": [2], "481359": [3], "484317": [4], "463680": [7], "487202": [8, 11], "487103": [9, 33], "484160": [1, 12],
   "472503": [99, 13], "490113": [99, 13], "490806": [14, 25], "488570": [15], "489205": [16], "481259": [17],
   "495547": [19], "499203": [21], "496877": [27], "491102": [27], "490457": [28], "499626": [34], "58992": [35], "490529": [36],
+  "ac-customs-belleville-ks": [5],
 };
 
 /** Sites with stall wraps in wraps.json, each with its proof (a photo, an article cover or a quote). The Wrapped filter uses only kind "art". */
@@ -179,7 +182,6 @@ export async function getDashData(): Promise<DashData> {
     photosBySite.set(sid, list);
   }
   for (const p of teslaPhotos) {
-    if (!/^\d+$/.test(p.siteId)) continue;
     const list = photosBySite.get(p.siteId) ?? [];
     list.push({
       id: p.id,
