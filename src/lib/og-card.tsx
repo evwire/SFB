@@ -31,18 +31,24 @@ export function nameSize(name: string) {
   return 76;
 }
 
+export function countLabel(n: number, one: string, many: string) {
+  return n === 1 ? one : many;
+}
+
 export async function ogCard({
   title,
   titleLines,
   titleItalic,
   note,
   cells,
+  mapSrc,
 }: {
   title?: string;
   titleLines?: string[];
   titleItalic?: string;
   note?: string;
   cells: [string, string][];
+  mapSrc?: string;
 }) {
   const [bg, fonts] = await Promise.all([ogGroundDataUrl(), loadFonts()]);
   const lines = titleLines ?? (title ? [title] : []);
@@ -53,6 +59,7 @@ export async function ogCard({
     (
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#06080B", color: "#F2F5F4" }}>
         <img src={bg} width={1200} height={630} style={{ position: "absolute", top: 0, left: 0 }} />
+        {mapSrc ? <img src={mapSrc} width={1200} height={630} style={{ position: "absolute", top: 0, left: 0 }} /> : null}
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: "100%", height: "100%", padding: "54px 64px 48px" }}>
           <div style={{ display: "flex", alignItems: "center" }}>
             <div style={{ width: 12, height: 12, borderRadius: 6, background: "#1B9152", marginRight: 12 }} />
@@ -61,7 +68,7 @@ export async function ogCard({
             <div style={{ display: "flex", fontFamily: "Fraunces", fontSize: 22, fontWeight: 500, color: "#A6B1BC" }}>Supercharger for Business</div>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", maxWidth: 720 }}>
+          <div style={{ display: "flex", flexDirection: "column", maxWidth: mapSrc ? 640 : 720 }}>
             <div style={{ display: "flex", flexDirection: "column", fontFamily: "Fraunces", fontWeight: 600, letterSpacing: -1.6, lineHeight: 1.02 }}>
               {lines.map((line) => (
                 <div key={line} style={{ display: "flex", fontSize: headlineSize }}>{line}</div>
@@ -88,7 +95,7 @@ export async function ogCard({
                   }}
                 >
                   <div style={{ display: "flex", fontFamily: "Fraunces", fontSize: statSize, fontWeight: 600, color: "#5FE39A", letterSpacing: -1, whiteSpace: "nowrap" }}>{value}</div>
-                  <div style={{ display: "flex", marginTop: 8, fontFamily: "Fraunces", fontSize: 16, fontWeight: 500, color: "#A6B1BC", whiteSpace: "nowrap" }}>{label}</div>
+                  <div style={{ display: "flex", marginTop: 8, fontFamily: "Fraunces", fontSize: 20, fontWeight: 500, color: "#A6B1BC", whiteSpace: "nowrap" }}>{label}</div>
                 </div>
               ))}
             </div>

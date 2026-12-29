@@ -1,6 +1,6 @@
 import { getDashData } from "@/lib/mapdata";
 import { getProfiles } from "@/lib/operators";
-import { ogCard, OG_SIZE, OG_TYPE } from "@/lib/og-card";
+import { countLabel, ogCard, OG_SIZE, OG_TYPE } from "@/lib/og-card";
 
 export const alt = "EVwire Supercharger for Business operators";
 export const size = OG_SIZE;
@@ -15,9 +15,9 @@ export default async function Image() {
     title: "Who runs these sites.",
     note: "Open sites in the US and Europe",
     cells: [
-      ["Operators", String(tesla.length)],
-      ["Open sites", String(sites)],
-      ["With stories", String(all.filter((p) => p.stories.length).length)],
+      [countLabel(tesla.length, "Operator", "Operators"), String(tesla.length)],
+      [countLabel(sites, "Open site", "Open sites"), String(sites)],
+      ["Covered by EVwire", String(all.filter((p) => p.stories.length).length)],
     ],
   });
 }
