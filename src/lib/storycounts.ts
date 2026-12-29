@@ -1,4 +1,4 @@
-import type { DashData, DSite } from "./mapdata";
+import type { DashData, PublicDSite as DSite } from "./mapdata";
 
 /**
  * One set of story counts for every tab, so the Dashboard, Charts and Hosts & stories never disagree.
@@ -11,7 +11,7 @@ export type StoryCounts = { articles: number; siteArticles: number; otherArticle
 
 export const hasStory = (s: DSite) => s.phase === "open" && s.articles.length > 0;
 
-export function storyCounts(d: Pick<DashData, "sites" | "stories">): StoryCounts {
+export function storyCounts(d: Pick<DashData, "sites" | "stories"> | { sites: DSite[]; stories: DashData["stories"] }): StoryCounts {
   const siteArticles = d.stories.filter((s) => s.siteIds.length > 0).length;
   return {
     articles: d.stories.length,

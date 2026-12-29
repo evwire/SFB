@@ -89,7 +89,7 @@ async function fetchTaggedPosts(key: string, tag: string, limitPerPage = 50): Pr
     url.searchParams.append("content_tags[]", tag);
     const res = await fetch(url.toString(), {
       headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
-      next: { revalidate: 300 },
+      cache: "force-cache",
     });
     if (!res.ok) throw new Error(`beehiiv responded ${res.status}`);
     const json = (await res.json()) as { data?: BeehiivPost[]; page?: number; total_pages?: number };

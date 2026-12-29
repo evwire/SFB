@@ -4,9 +4,8 @@ import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import FindUsPricingBlock from "@/components/FindUsPricing";
 import { countryName } from "@/lib/country-name";
-import { readerSource } from "@/lib/reader-source";
 import { STATUS_STYLE, STATUS_ORDER, COVERED_STYLE, pinRadius, fmtDate } from "@/lib/style";
-import type { Site, SiteStatus, Region, SitePhase } from "@/lib/types";
+import type { PublicSite, SiteStatus, Region, SitePhase } from "@/lib/types";
 
 type Filter = "All" | SiteStatus;
 
@@ -30,7 +29,7 @@ export default function MapExplorer({
   focusNonce = 0,
   asOf = "",
 }: {
-  sites: Site[];
+  sites: PublicSite[];
   shapes: MapShape[];
   viewW: number;
   viewH: number;
@@ -52,7 +51,7 @@ export default function MapExplorer({
   const [operator, setOperator] = useState<string>("All operators");
   const allAreasLabel = `All ${areaNoun}`;
   const [stateFilter, setStateFilter] = useState<string>(allAreasLabel);
-  const [selected, setSelected] = useState<Site | null>(null);
+  const [selected, setSelected] = useState<PublicSite | null>(null);
   const [mounted, setMounted] = useState(false);
   const [mapView, setMapView] = useState({ scale: 1, x: 0, y: 0 });
   const [isInteracting, setIsInteracting] = useState(false);
@@ -579,7 +578,7 @@ export default function MapExplorer({
 
               <FindUsPricingBlock pricing={selected.findusPricing} />
               {selected.listedTariff && <p className="summary">{selected.listedTariff}</p>}
-              <p className="summary">{readerSource(selected, asOf)}</p>
+              <p className="summary">{selected.source ?? "Source: Tesla"}</p>
 
               <div className="cta-stack">
                 {selected.articles && selected.articles.length > 0 && (

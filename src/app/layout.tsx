@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
+
+const DESCRIPTION =
+  "Customer-owned Tesla Superchargers listed on Tesla's map, in the US and Europe, open and upcoming, with charts and the stories behind the first owners.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sfb.evwire.com"),
@@ -6,8 +10,7 @@ export const metadata: Metadata = {
     default: "Tesla Supercharger for Business tracker | EVwire",
     template: "%s | EVwire",
   },
-  description:
-    "Every customer-owned Tesla Supercharger on Tesla's map, in the US and Europe, open and upcoming, with charts and the stories behind the first owners.",
+  description: DESCRIPTION,
   keywords: [
     "Supercharger for Business",
     "third-party Tesla Supercharger",
@@ -21,17 +24,13 @@ export const metadata: Metadata = {
     siteName: "EVwire",
     url: "https://sfb.evwire.com",
     title: "Tesla Supercharger for Business tracker",
-    description:
-      "Every customer-owned Tesla Supercharger on Tesla's map, in the US and Europe, open and upcoming, with charts and the stories behind the first owners.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "EVwire Supercharger for Business tracker" }],
+    description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
     site: "@TheEVuniverse",
     title: "Tesla Supercharger for Business tracker",
-    description:
-      "Every customer-owned Tesla Supercharger on Tesla's map, in the US and Europe, open and upcoming, with charts and the stories behind the first owners.",
-    images: ["/og.png"],
+    description: DESCRIPTION,
   },
   alternates: { canonical: "https://sfb.evwire.com" },
   // only the production deployment may be indexed; previews and branches stay out of search
@@ -49,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {children}
+        <Analytics />
       </body>
     </html>
   );

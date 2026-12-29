@@ -18,7 +18,7 @@ export function jsonLd(d: DashData, title: string, description: string): string 
       creator: org,
       publisher: org,
       creditText: "Source: Tesla",
-      dateModified: d.asOf.us,
+      dateModified: d.asOfIso.us,
       spatialCoverage: ["United States", "Europe"],
       keywords: ["Supercharger for Business", "customer-owned Supercharger", "Tesla", "EV charging"],
       isAccessibleForFree: true,

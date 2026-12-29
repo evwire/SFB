@@ -5,18 +5,17 @@ import { getProfiles, profileBySlug, seoTitle, seoDescription, profileJsonLd, sh
 import { OpTop, OpFoot, Avatar, ArrowIcon, PlayIcon } from "@/components/profiles/OpChrome";
 import SitesMap, { HeroMap } from "@/components/profiles/SitesMap";
 import { PhotoCredit } from "@/components/PhotoCredit";
-import { readerSource } from "@/lib/reader-source";
 
-export const revalidate = 300;
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
   return getProfiles(await getDashData()).map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
   const d = await getDashData();
-  const p = profileBySlug(d, params.slug);
+  const p = profileBySlug(d, slug);
   if (!p) return {};
   const title = seoTitle(p);
   const description = seoDescription(p, p.region === "eu" ? d.asOf.eu : d.asOf.us);
@@ -26,13 +25,13 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     description,
     alternates: { canonical: url },
     openGraph: { type: "profile", title, description, url },
-    twitter: { title, description },
+    twitter: { card: "summary_large_image", site: "@TheEVuniverse", title, description },
   };
 }
 
 const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
-function Facts({ p, asOf }: { p: Profile; asOf: string }) {
+function Facts({ p }: { p: Profile }) {
   const f = p.facts;
   if (!f)
     return (
@@ -99,25 +98,17 @@ function Facts({ p, asOf }: { p: Profile; asOf: string }) {
         </div>
       </dl>
       <p className="op-src">
-        <span>
-          {readerSource(
-            {
-              sourceNote: p.sourceNote,
-              listedTariff: f.listedTariff,
-              verification: p.toVerify === f.sites ? "To Verify" : "Verified",
-            },
-            asOf
-          )}
-        </span>
+        <span>{p.source}</span>
       </p>
     </>
   );
 }
 
-export default async function Page({ params }: { params: { slug: string } }) {
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const d = await getDashData();
   const all = getProfiles(d);
-  const p = profileBySlug(d, params.slug);
+  const p = profileBySlug(d, slug);
   if (!p) notFound();
   const asOf = p.region === "eu" ? d.asOf.eu : d.asOf.us;
   const bySlug = new Map(all.map((x) => [x.slug, x]));
@@ -127,11 +118,10 @@ export default async function Page({ params }: { params: { slug: string } }) {
   const pull = p.stack && p.name !== FRANCIS ? firstQ : undefined;
   const shapes = p.region && p.vb ? shapesIn(p.region, p.vb) : [];
   const nm = p.alias ? `${p.name} (${p.alias})` : p.name;
-  const dateModified = new Date().toISOString().slice(0, 10);
+  const dateModified = p.region === "eu" ? d.asOfIso.eu : d.asOfIso.us;
 
   return (
     <div className="w-wrap">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: profileJsonLd(p, dateModified) }} />
       <OpTop here="profile" />
       <nav className="op-crumb" aria-label="Breadcrumb">
         <a href="/operators">Operators</a>
@@ -212,7 +202,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
           ) : null}
         </section>
 
-        <Facts p={p} asOf={asOf} />
+        <Facts p={p} />
 
         {p.sites.length > 0 && p.vb && (
           <section className="op-sec" id="sites" aria-labelledby="h-sites">
@@ -312,6 +302,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
         )}
       </main>
       <OpFoot asOf={asOf} stories={p.stories.length > 0} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: profileJsonLd(p, dateModified) }} />
     </div>
   );
 }

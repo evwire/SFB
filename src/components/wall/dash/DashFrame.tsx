@@ -10,9 +10,8 @@ import { FRANCIS, OTHER_COLOR, UNKNOWN_COLOR } from "@/lib/opcolor";
 import { US_STATES } from "@/lib/us-states.generated";
 import { countryName } from "@/lib/country-name";
 import { opHref } from "@/lib/slug";
-import type { DSite } from "@/lib/mapdata";
+import type { PublicDSite } from "@/lib/mapdata";
 import { PhotoCredit } from "@/components/PhotoCredit";
-import { readerSource } from "@/lib/reader-source";
 
 const nf = (n: number) => n.toLocaleString("en-US");
 
@@ -200,7 +199,7 @@ function Fact({ k, v }: { k: string; v: React.ReactNode }) {
   );
 }
 
-function Panel({ s }: { s: DSite }) {
+function Panel({ s }: { s: PublicDSite }) {
   const { select, color, data, since } = useDash();
   const [pi, setPi] = useState(0);
   const [more, setMore] = useState(false);
@@ -228,7 +227,6 @@ function Panel({ s }: { s: DSite }) {
   };
   const open = s.phase === "open";
   const opened = shortDate(s.openedOn);
-  const asOf = s.region === "eu" ? data.asOf.eu : data.asOf.us;
   const rateFacts: [string, React.ReactNode | null][] = s.listedTariff
     ? [["Price", s.listedTariff]]
     : [
@@ -296,7 +294,7 @@ function Panel({ s }: { s: DSite }) {
             <Fact key={k} k={k} v={v} />
           ))}
         </dl>
-        <p className="dz-fine">{readerSource(s, asOf)}</p>
+        <p className="dz-fine">{s.source}</p>
         {s.operator === FRANCIS && <p className="dz-note">One of the Francis Energy sites.</p>}
 
         {s.articles.length > 0 && (

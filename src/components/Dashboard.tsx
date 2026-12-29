@@ -1,5 +1,5 @@
 import { fmtNum } from "@/lib/style";
-import type { Site, Aggregate, PipelineClaim, DataSource, SitePhase, UpcomingCoverage } from "@/lib/types";
+import type { PublicSite, Aggregate, PipelineClaim, DataSource, SitePhase, UpcomingCoverage } from "@/lib/types";
 
 /**
  * Counts and operator leaderboard. When source is Tesla, totals are the official
@@ -27,7 +27,7 @@ export default function Dashboard({
   phase = "open",
   coverage = null,
 }: {
-  sites: Site[];
+  sites: PublicSite[];
   aggregates: Aggregate[];
   pipeline: PipelineClaim[];
   source?: DataSource;

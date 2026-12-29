@@ -1,6 +1,6 @@
 "use client";
 
-import type { ChangeItem, LatestChanges } from "@/lib/types";
+import type { ChangeItem, PublicChanges } from "@/lib/types";
 import { countryName } from "@/lib/country-name";
 
 const KIND_LABEL: Record<string, string> = {
@@ -45,11 +45,11 @@ export default function NewSinceFeed({
   onPick,
   nameOf,
 }: {
-  changes: LatestChanges;
+  changes: PublicChanges;
   onPick: (item: ChangeItem) => void;
   nameOf: (id: string) => string | null;
 }) {
-  const { items, removed, _meta } = changes;
+  const { items, removed, from, to } = changes;
   if (!items.length && !removed.length) return null;
   const gone = removed.filter((r) => r.explanation === "gone" || r.explanation === "gone_unverified");
   const tidied = removed.filter((r) => !(r.explanation === "gone" || r.explanation === "gone_unverified"));
@@ -57,9 +57,9 @@ export default function NewSinceFeed({
   return (
     <section id="new" className="newfeed glass" aria-labelledby="newfeed-title">
       <div className="newfeed-head">
-        <h2 id="newfeed-title">{_meta.from ? `New since ${fmtDay(_meta.from)}` : "Changed in the latest pull"}</h2>
+        <h2 id="newfeed-title">{from ? `New since ${fmtDay(from)}` : "Changed in the latest pull"}</h2>
         <span className="section-note">
-          {fmtDay(_meta.from)} → {fmtDay(_meta.to, true)} · Source: Tesla
+          {fmtDay(from)} → {fmtDay(to, true)} · Source: Tesla
         </span>
       </div>
       {items.length > 0 ? (

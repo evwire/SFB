@@ -1,4 +1,4 @@
-import type { DSite } from "@/lib/mapdata";
+import type { PublicDSite as DSite } from "@/lib/mapdata";
 import type { DashImage } from "@/lib/export-dash";
 import { US_STATES } from "@/lib/us-states.generated";
 import { kpiItems, showingLine } from "./kpi";

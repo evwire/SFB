@@ -1,14 +1,14 @@
 import { pricingPlain } from "@/lib/findus-pricing";
 import { countryName } from "@/lib/country-name";
 import { STATUS_STYLE } from "@/lib/style";
-import type { Site } from "@/lib/types";
+import type { PublicSite } from "@/lib/types";
 
 /**
  * The server-rendered list under the map. This is the part crawlers and language
  * models actually read, so every site appears here in full even when the map cannot
  * plot it. Server-rendered or it does not exist (STACK.md).
  */
-export default function SiteTable({ sites, areaNoun = "states", upcoming = false, newIds, newSince = null }: { sites: Site[]; areaNoun?: string; upcoming?: boolean; newIds?: Set<string>; newSince?: string | null }) {
+export default function SiteTable({ sites, areaNoun = "states", upcoming = false, newIds, newSince = null }: { sites: PublicSite[]; areaNoun?: string; upcoming?: boolean; newIds?: Set<string>; newSince?: string | null }) {
   const areaSingular = areaNoun.replace(/ies$/, "y").replace(/s$/, "");
 
   const rows = [...sites].sort((a, b) => {

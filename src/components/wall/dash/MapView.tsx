@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { US_STATES, VIEW_W, VIEW_H } from "@/lib/us-states.generated";
 import { EUROPE_COUNTRIES, EU_VIEW_W, EU_VIEW_H } from "@/lib/europe-countries.generated";
 import { useDash } from "./DashContext";
-import type { DSite } from "@/lib/mapdata";
+import type { PublicDSite as DSite } from "@/lib/mapdata";
 
 type View = { k: number; x: number; y: number };
 

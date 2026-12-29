@@ -8,7 +8,7 @@ import { opHref } from "@/lib/slug";
 import { EUROPE_COUNTRIES } from "@/lib/europe-countries.generated";
 import { countryName } from "@/lib/country-name";
 import { FRANCIS } from "@/lib/opcolor";
-import type { DSite } from "@/lib/mapdata";
+import type { PublicDSite as DSite } from "@/lib/mapdata";
 
 /**
  * Direction B: one map-led records panel, then a compact lower panel (stalls by operator, upcoming by state, new since
@@ -494,10 +494,14 @@ function Changes({ eu, jump }: { eu: boolean; jump: ReturnType<typeof useJump> }
             </span>
             <span className="tag"><i aria-hidden="true" />{KIND[c.kind] ?? "Changed"}</span>
           </button>
-          {shot?.creditHref && (
-            <a className="rb-credit" href={shot.creditHref} target="_blank" rel="noopener noreferrer">
-              Photo: {shot.credit}
-            </a>
+          {shot?.credit && (
+            shot.creditHref ? (
+              <a className="rb-credit" href={shot.creditHref} target="_blank" rel="noopener noreferrer">
+                Photo: {shot.credit}
+              </a>
+            ) : (
+              <span className="rb-credit">Photo: {shot.credit}</span>
+            )
           )}
           </div>
         );

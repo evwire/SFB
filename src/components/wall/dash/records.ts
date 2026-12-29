@@ -1,4 +1,4 @@
-import type { DSite } from "@/lib/mapdata";
+import type { PublicDSite as DSite } from "@/lib/mapdata";
 import { US_STATES } from "@/lib/us-states.generated";
 import { countryName } from "@/lib/country-name";
 

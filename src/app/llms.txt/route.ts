@@ -1,11 +1,10 @@
 import { getDashData, type DSite } from "@/lib/mapdata";
-import { readerSource } from "@/lib/reader-source";
 import { countryName } from "@/lib/country-name";
 import { storyCounts } from "@/lib/storycounts";
 import { getProfiles, llmsLine } from "@/lib/operators";
 import seed from "../../../data/sites.seed.json";
 
-export const revalidate = 300;
+export const dynamic = "force-static";
 
 /**
  * A plain-text summary for language-model crawlers, built from the same data as the dashboard (Tesla's public map of
@@ -14,7 +13,7 @@ export const revalidate = 300;
  */
 const nf = (n: number) => n.toLocaleString("en-US");
 
-function siteLine(s: DSite, asOf: string): string {
+function siteLine(s: DSite): string {
   const bits: string[] = [];
   if (s.operator) bits.push(`operator ${s.operator}`);
   if (s.host && s.host !== s.operator) bits.push(`host ${s.host}`);
@@ -22,7 +21,7 @@ function siteLine(s: DSite, asOf: string): string {
   if (s.kw) bits.push(`up to ${nf(s.kw)} kW`);
   if (s.teslaRate) bits.push(`Tesla owners pay ${s.teslaRate}`);
   else if (s.listedTariff) bits.push(s.listedTariff);
-  bits.push(readerSource(s, asOf));
+  bits.push(s.source);
   const story = s.articles[0] ? ` EVwire story: ${s.articles[0].url}` : "";
   return `- ${s.name}${bits.length ? `: ${bits.join(", ")}.` : "."}${story}`;
 }
@@ -47,7 +46,7 @@ function region(label: string, areaWord: string, open: DSite[], upcoming: DSite[
   if (open.length) {
     out.push(`### Open sites (${nf(open.length)})`);
     out.push("");
-    for (const s of [...open].sort((a, b) => a.state.localeCompare(b.state) || a.name.localeCompare(b.name))) out.push(siteLine(s, asOf));
+    for (const s of [...open].sort((a, b) => a.state.localeCompare(b.state) || a.name.localeCompare(b.name))) out.push(siteLine(s));
     out.push("");
   }
   return out;
@@ -63,7 +62,7 @@ export async function GET() {
   L.push("# EVwire: Tesla Supercharger for Business");
   L.push("");
   L.push(
-    "> Customer-owned Tesla Superchargers as Tesla's public map lists them, in the United States and Europe, open and upcoming, with the EVwire stories behind the first owners. Published by EVwire (evwire.com), an independent EV newsletter run by EV Universe OU."
+    "> Customer-owned Tesla Superchargers as Tesla's public map lists them, in the United States and Europe, open and upcoming, with the EVwire stories behind the first owners. Published by EVwire (evwire.com), an independent EV newsletter."
   );
   L.push("");
   L.push("## What Supercharger for Business is");
@@ -100,7 +99,7 @@ export async function GET() {
   L.push("## Cite");
   L.push("");
   L.push("EVwire, Tesla Supercharger for Business tracker, https://sfb.evwire.com. Source: Tesla.");
-  L.push("Corrections: jaan@evuniverse.io. Newsletter: https://evwire.com");
+  L.push("Corrections: https://x.com/TheEVuniverse. Newsletter: https://evwire.com");
   L.push("");
   return new Response(L.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }
