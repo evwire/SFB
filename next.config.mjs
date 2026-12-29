@@ -2,7 +2,15 @@
 const nextConfig = {
   reactStrictMode: true,
   // the Charts tab reads the committed Find Us snapshots with fs at render time
-  outputFileTracingIncludes: { "/": ["./data/snapshots/*/sites.tesla-customer-owned.json", "./data/sites.tesla-customer-owned.json"] },
+  outputFileTracingIncludes: {
+    "/": ["./data/snapshots/*/sites.tesla-customer-owned.json", "./data/sites.tesla-customer-owned.json"],
+    "/opengraph-image": ["./src/lib/og-ground.png", "./node_modules/@fontsource/fraunces/files/fraunces-latin-600-normal.woff", "./node_modules/@fontsource/fraunces/files/fraunces-latin-600-italic.woff", "./node_modules/@fontsource/fraunces/files/fraunces-latin-500-normal.woff"],
+    "/twitter-image": ["./src/lib/og-ground.png", "./node_modules/@fontsource/fraunces/files/fraunces-latin-600-normal.woff", "./node_modules/@fontsource/fraunces/files/fraunces-latin-600-italic.woff", "./node_modules/@fontsource/fraunces/files/fraunces-latin-500-normal.woff"],
+    "/operators/opengraph-image": ["./src/lib/og-ground.png", "./node_modules/@fontsource/fraunces/files/fraunces-latin-600-normal.woff", "./node_modules/@fontsource/fraunces/files/fraunces-latin-600-italic.woff", "./node_modules/@fontsource/fraunces/files/fraunces-latin-500-normal.woff"],
+    "/operators/twitter-image": ["./src/lib/og-ground.png", "./node_modules/@fontsource/fraunces/files/fraunces-latin-600-normal.woff", "./node_modules/@fontsource/fraunces/files/fraunces-latin-600-italic.woff", "./node_modules/@fontsource/fraunces/files/fraunces-latin-500-normal.woff"],
+    "/operators/[slug]/opengraph-image": ["./src/lib/og-ground.png", "./node_modules/@fontsource/fraunces/files/fraunces-latin-600-normal.woff", "./node_modules/@fontsource/fraunces/files/fraunces-latin-600-italic.woff", "./node_modules/@fontsource/fraunces/files/fraunces-latin-500-normal.woff"],
+    "/operators/[slug]/twitter-image": ["./src/lib/og-ground.png", "./node_modules/@fontsource/fraunces/files/fraunces-latin-600-normal.woff", "./node_modules/@fontsource/fraunces/files/fraunces-latin-600-italic.woff", "./node_modules/@fontsource/fraunces/files/fraunces-latin-500-normal.woff"],
+  },
   // the old standalone pages now live as tabs on the one-page tracker
   async redirects() {
     return [

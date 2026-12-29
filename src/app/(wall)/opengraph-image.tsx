@@ -11,14 +11,13 @@ export default async function Image() {
   const stalls = open.reduce((a, s) => a + (s.stalls ?? 0), 0);
   const operators = new Set(open.map((s) => s.operator).filter(Boolean)).size;
   return ogCard({
-    eyebrow: "Tracker",
-    title: "Meet the first owners.",
-    subtitle: "Customer-owned Tesla Superchargers",
+    titleLines: ["Anyone can now own a", "Tesla Supercharger."],
+    titleItalic: "Meet the first owners.",
+    note: "Open sites in the US and Europe",
     cells: [
       ["Open sites", String(open.length)],
       ["Stalls", String(stalls)],
       ["Operators", String(operators)],
     ],
-    foot: "Source: Tesla",
   });
 }

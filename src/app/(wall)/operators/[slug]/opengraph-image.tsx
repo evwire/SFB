@@ -1,5 +1,5 @@
 import { getDashData } from "@/lib/mapdata";
-import { getProfiles, profileBySlug, rangeText } from "@/lib/operators";
+import { getProfiles, profileBySlug } from "@/lib/operators";
 import { ogCard, OG_SIZE, OG_TYPE } from "@/lib/og-card";
 
 export const alt = "EVwire operator profile";
@@ -10,7 +10,13 @@ export async function generateStaticParams() {
   return getProfiles(await getDashData()).map((p) => ({ slug: p.slug }));
 }
 
-/** A plain card: the name, the Tesla facts strip, and "Source: Tesla". */
+function payText(lo: number, hi: number, cur: string | null) {
+  const sym = cur === "GBP" ? "£" : cur === "EUR" ? "€" : "$";
+  const a = `${sym}${lo.toFixed(2)}`;
+  const b = `${sym}${hi.toFixed(2)}`;
+  return lo === hi ? a : `${a} to ${b}`;
+}
+
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const d = await getDashData();
@@ -21,14 +27,13 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         ["Sites", String(f.sites)],
         ["Stalls", String(f.stalls)],
         f.kw != null ? ["Up to", `${f.kw} kW`] : null,
-        f.tesla ? ["Tesla owners pay", `${rangeText(f.tesla)}/kWh`] : null,
+        f.tesla ? ["Pay per kWh", payText(f.tesla.lo, f.tesla.hi, f.tesla.cur)] : null,
       ].filter(Boolean) as [string, string][])
     : [["EVwire stories", String(p?.stories.length ?? 0)]];
+  const region = p?.region === "eu" ? "Europe" : p?.region === "us" ? "United States" : "US and Europe";
   return ogCard({
-    eyebrow: "Operator",
     title: p?.name ?? "Operator",
-    subtitle: p?.alias ? `(${p.alias})` : null,
+    note: p?.alias ? `${p.alias}. ${region}` : region,
     cells,
-    foot: f ? "Source: Tesla" : "Quotes from EVwire articles",
   });
 }

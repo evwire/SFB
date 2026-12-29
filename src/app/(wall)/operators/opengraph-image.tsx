@@ -12,14 +12,12 @@ export default async function Image() {
   const tesla = all.filter((p) => p.facts);
   const sites = tesla.reduce((a, p) => a + p.facts!.sites, 0);
   return ogCard({
-    eyebrow: "Operators",
     title: "Who runs these sites.",
-    subtitle: "Customer-owned Tesla Superchargers",
+    note: "Open sites in the US and Europe",
     cells: [
       ["Operators", String(tesla.length)],
       ["Open sites", String(sites)],
       ["With stories", String(all.filter((p) => p.stories.length).length)],
     ],
-    foot: "Source: Tesla",
   });
 }
