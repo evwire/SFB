@@ -36,8 +36,8 @@ const usProjection = geoAlbersUsa()
   .translate([VIEW_W / 2, VIEW_H / 2]);
 
 const euProjection = geoMercator()
-  .center([-2, 54])
-  .scale(1450)
+  .center([5, 50])
+  .scale(1100)
   .translate([EU_VIEW_W / 2, EU_VIEW_H / 2]);
 
 function projectUs(lat: number | null, lng: number | null): { x: number | null; y: number | null } {

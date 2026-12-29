@@ -2,7 +2,7 @@
  "_meta": {
   "rule": "Every text and speaker is an exact substring of the article as published on evwire.com (data/stories/articles-text.json, fetched 2026-11-17). The build fails if one is not. Nothing paraphrased.",
   "built": "2026-11-17",
-  "count": 58
+  "count": 59
  },
  "quotes": [
   {
@@ -958,6 +958,21 @@
    "chapter": "market",
    "francisCallout": false,
    "sites": [],
+   "photos": []
+  },
+  {
+   "id": "q59",
+   "stop": "capitolo-energy",
+   "label": "Capitolo Energy",
+   "n": 38,
+   "text": "Italy now has its first Tesla Supercharger for Business site. The eight-stall station in Rome is run by Capitolo Energy, and it can charge cars at up to 500 kW.",
+   "speaker": null,
+   "excerpt": false,
+   "chapter": null,
+   "francisCallout": false,
+   "sites": [
+    "497959"
+   ],
    "photos": []
   }
  ]

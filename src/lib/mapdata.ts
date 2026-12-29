@@ -116,7 +116,7 @@ const CARD_ARTICLES: Record<string, number[]> = {
   "481260": [2], "481359": [3], "484317": [4], "463680": [7], "487202": [8, 11], "487103": [9, 33], "484160": [1, 12],
   "472503": [99, 13], "490113": [99, 13], "490806": [14, 25], "488570": [15], "489205": [16], "481259": [17],
   "495547": [19], "499203": [21], "496877": [27], "491102": [27], "490457": [28], "499626": [34], "58992": [35], "490529": [36],
-  "ac-customs-belleville-ks": [5],
+  "ac-customs-belleville-ks": [5], "497959": [38],
 };
 
 /** Sites with stall wraps in wraps.json, each with its proof (a photo, an article cover or a quote). The Wrapped filter uses only kind "art". */

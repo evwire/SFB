@@ -1,6 +1,7 @@
 import type { DSite } from "@/lib/mapdata";
 import type { DashImage } from "@/lib/export-dash";
 import { US_STATES } from "@/lib/us-states.generated";
+import { countryName } from "@/lib/country-name";
 import { kpiItems, showingLine } from "./kpi";
 import { pinPx } from "./MapView";
 import type { useDash } from "./DashContext";
@@ -42,7 +43,7 @@ export function buildDashImage(d: ReturnType<typeof useDash>, theme: Theme, phot
       ops: shown.map((name) => ({ name, count: count(name), on: f.operators.includes(name) })),
       moreOps: Math.max(0, ops.length - shown.length),
       host: f.host ? data.hostTypes.find((h) => h.key === f.host)?.label ?? f.host : "Any host",
-      state: f.state ? (eu ? f.state : stateName(f.state)) : eu ? "All regions" : "All states",
+      state: f.state ? (eu ? countryName(f.state) ?? f.state : stateName(f.state)) : eu ? "All regions" : "All states",
       minStalls: f.minStalls,
       toggles: [
         { label: "Stories covered by EVwire", on: f.covered },
