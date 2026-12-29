@@ -2,7 +2,7 @@
 
 import { hasStory } from "@/lib/storycounts";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { DashData, DSite } from "@/lib/mapdata";
+import type { PublicDashData, PublicDSite } from "@/lib/mapdata";
 import { makeOpColor } from "@/lib/opcolor";
 import { dayShort } from "./kpi";
 import { US_STATES } from "@/lib/us-states.generated";
@@ -58,7 +58,7 @@ export type Kpis = {
 export type Chip = { key: string; label: string; off: () => void };
 
 type Dash = {
-  data: DashData;
+  data: PublicDashData;
   f: Filters;
   set: (p: Partial<Filters>) => void;
   /** internal: filters back to defaults, keeping region and the Open / Upcoming switch (used by record jumps) */
@@ -74,13 +74,13 @@ type Dash = {
   setJumped: (v: boolean) => void;
   /** MapView puts its "ease back to the home view" here so Clear can zoom out from anywhere */
   homeRef: React.MutableRefObject<() => void>;
-  visible: DSite[];
-  regionSites: DSite[];
+  visible: PublicDSite[];
+  regionSites: PublicDSite[];
   kpi: Kpis;
   color: (op: string | null) => string;
-  selected: DSite | null;
+  selected: PublicDSite | null;
   select: (id: string | null) => void;
-  byId: Map<string, DSite>;
+  byId: Map<string, PublicDSite>;
   tab: Tab;
   /** how many sites each Open / Upcoming / Both choice would show with the other filters as they are now */
   phaseCounts: { open: number; upcoming: number; both: number };
@@ -110,7 +110,7 @@ function rateNum(s: string | null): number | null {
   return m ? Number(m[0]) : null;
 }
 
-export function DashProvider({ data, children }: { data: DashData; children: React.ReactNode }) {
+export function DashProvider({ data, children }: { data: PublicDashData; children: React.ReactNode }) {
   const [f, setF] = useState<Filters>(DEFAULTS);
   const [sel, setSel] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("dash");

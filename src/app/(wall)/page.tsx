@@ -7,15 +7,13 @@ import DashSections from "@/components/wall/dash/DashSections";
 import ChartsTab from "@/components/wall/ChartsTab";
 import { buildCharts } from "@/lib/charts";
 import { getChecks } from "@/lib/chart-history";
-import { getDashData, PHOTO_SITE } from "@/lib/mapdata";
+import { getDashData, PHOTO_SITE, toPublicDash } from "@/lib/mapdata";
 import { teslaFlightSites } from "@/lib/tesla-photos";
 import { makeOpColor } from "@/lib/opcolor";
 import { getWallData } from "@/lib/wall";
 import { jsonLd } from "@/lib/jsonld";
 import { getStackPayload } from "@/lib/stacks";
 import StoryStacks from "@/components/stories/StoryStacks";
-
-export const revalidate = 300;
 
 const TITLE = "Anyone can now own a Tesla Supercharger. Meet the first owners.";
 const DESCRIPTION =
@@ -25,12 +23,13 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   openGraph: { title: TITLE, description: DESCRIPTION },
-  twitter: { title: TITLE, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", site: "@TheEVuniverse", title: TITLE, description: DESCRIPTION },
 };
 
 export default async function Page() {
   const d = await getWallData();
   const dash = await getDashData();
+  const publicDash = toPublicDash(dash);
   const color = makeOpColor(dash.operatorOrder);
   const charts = buildCharts(dash, getChecks());
   const siteById = new Map(dash.sites.filter((x) => x.region === "us" && x.phase === "open").map((x) => [x.id, x]));
@@ -43,8 +42,7 @@ export default async function Page() {
   const stacks = getStackPayload(dash);
 
   return (
-    <DashProvider data={dash}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(dash, TITLE, DESCRIPTION) }} />
+    <DashProvider data={publicDash}>
       <header className="w-top">
         <a className="w-brand" href="https://evwire.com" aria-label="EVwire">
           <i aria-hidden="true" />
@@ -94,6 +92,7 @@ export default async function Page() {
           </p>
         </div>
       </footer>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(dash, TITLE, DESCRIPTION) }} />
     </DashProvider>
   );
 }

@@ -1,4 +1,4 @@
-import type { DSite } from "./mapdata";
+import type { PublicDSite as DSite } from "./mapdata";
 import { US_STATES, VIEW_W, VIEW_H } from "./us-states.generated";
 import { EUROPE_COUNTRIES, EU_VIEW_W, EU_VIEW_H } from "./europe-countries.generated";
 import { CW, FONT_DISP, FONT_SANS, PAL, auraBg, esc, fit, n1, svgOpen, textW, type Theme } from "./svgcard";

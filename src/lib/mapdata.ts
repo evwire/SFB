@@ -6,6 +6,7 @@ import { article, allArticles, type WallPhoto, type WallArticle } from "./wall";
 import type { ChangeItem, Site } from "./types";
 import photosJson from "../../data/wall/photos.json";
 import { teslaPhotos } from "./tesla-photos";
+import { readerSource } from "./reader-source";
 import hostTypesJson from "../../data/wall/host-types.json";
 import wrapsJson from "../../data/wall/wraps.json";
 import changesJson from "../../data/latest-changes.json";
@@ -45,6 +46,8 @@ export type DSite = {
   verification: Site["verification"];
   evidenceGrade: Site["evidenceGrade"];
   sourceNote: string | null;
+  /** Reader-facing source sentence, computed on the server. */
+  source: string;
   currency: string | null;
   url: string;
   articles: { title: string; url: string; image: string | null; date: string | null }[];
@@ -82,6 +85,7 @@ export type DashData = {
   changesFrom: string | null;
   changesTo: string | null;
   asOf: { us: string; eu: string; upcoming: string };
+  asOfIso: { us: string; eu: string; upcoming: string };
   missingPhotoSites: number[];
 };
 
@@ -207,6 +211,17 @@ export async function getDashData(): Promise<DashData> {
   // Only stories we have verified as live on evwire.com (articles.json) are linked. A matched URL that is not in
   // that list (for example a seed row whose source post is still an unpublished draft) is dropped, never shown.
   const known = new Map(allArticles().map((a) => [a.url, a]));
+  const fmt = (iso: string | undefined) =>
+    iso
+      ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Athens" }).format(new Date(iso))
+      : "";
+  const asOf = { us: fmt(us.generated), eu: fmt(europe.generated), upcoming: fmt(usUpcoming.generated) };
+  const asOfIso = {
+    us: (us.generated ?? "").slice(0, 10),
+    eu: (europe.generated ?? "").slice(0, 10),
+    upcoming: (usUpcoming.generated ?? "").slice(0, 10),
+  };
+
   const mk = (s: Site, region: "us" | "eu", phase: "open" | "upcoming"): DSite | null => {
     if (s.x == null || s.y == null) return null;
     const arts = new Map<string, { title: string; url: string; image: string | null; date: string | null }>();
@@ -247,6 +262,7 @@ export async function getDashData(): Promise<DashData> {
       verification: s.verification,
       evidenceGrade: s.evidenceGrade,
       sourceNote: s.sourceNote,
+      source: readerSource(s, region === "eu" ? asOf.eu : asOf.us),
       currency: s.findusPricing?.currency ?? null,
       url: s.sourceUrl,
       articles: [...arts.values()],
@@ -286,11 +302,6 @@ export async function getDashData(): Promise<DashData> {
     .filter((k) => usedTypes.has(k))
     .map((k) => ({ key: k, label: HOST_LABEL[k] }));
 
-  const fmt = (iso: string | undefined) =>
-    iso
-      ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Athens" }).format(new Date(iso))
-      : "";
-
   return {
     sites,
     hostTypes,
@@ -310,7 +321,19 @@ export async function getDashData(): Promise<DashData> {
     })),
     changesFrom: changes._meta.from,
     changesTo: changes._meta.to,
-    asOf: { us: fmt(us.generated), eu: fmt(europe.generated), upcoming: fmt(usUpcoming.generated) },
+    asOf,
+    asOfIso,
     missingPhotoSites: [86, 103, 33],
+  };
+}
+
+export type PublicDSite = Omit<DSite, "verification" | "evidenceGrade" | "sourceNote">;
+export type PublicDashData = Omit<DashData, "sites"> & { sites: PublicDSite[] };
+
+/** Allowlist: drop internal grading fields before any client component receives the dashboard payload. */
+export function toPublicDash(d: DashData): PublicDashData {
+  return {
+    ...d,
+    sites: d.sites.map(({ verification: _v, evidenceGrade: _e, sourceNote: _n, ...site }) => site),
   };
 }

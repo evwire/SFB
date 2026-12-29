@@ -1,15 +1,22 @@
 import { getRegionalSiteData } from "@/lib/data";
 import { getFeed, getCoverageArticles } from "@/lib/feed";
 import { attachCoverage } from "@/lib/coverage";
+import { publicChanges, publicSiteData } from "@/lib/public-site";
 import RegionApp from "@/components/RegionApp";
 import type { LatestChanges, SiteData } from "@/lib/types";
 import latestChanges from "../../../../data/latest-changes.json";
 
-export const revalidate = 300;
-
 function withCoverage(data: SiteData, articles: Awaited<ReturnType<typeof getCoverageArticles>>["items"]): SiteData {
   const attached = attachCoverage(data.sites, articles);
   return { ...data, sites: attached.sites };
+}
+
+function asOfLabel(generated: string) {
+  try {
+    return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Athens" }).format(new Date(generated));
+  } catch {
+    return generated;
+  }
 }
 
 export default async function Page() {
@@ -17,10 +24,10 @@ export default async function Page() {
   const feed = await getFeed(12);
   const coverage = await getCoverageArticles();
 
-  const usCovered = withCoverage(us, coverage.items);
-  const europeCovered = withCoverage(europe, coverage.items);
-  const usUpcomingCovered = withCoverage(usUpcoming, coverage.items);
-  const europeUpcomingCovered = withCoverage(europeUpcoming, coverage.items);
+  const usCovered = publicSiteData(withCoverage(us, coverage.items), asOfLabel(us.generated));
+  const europeCovered = publicSiteData(withCoverage(europe, coverage.items), asOfLabel(europe.generated));
+  const usUpcomingCovered = publicSiteData(withCoverage(usUpcoming, coverage.items), asOfLabel(usUpcoming.generated));
+  const europeUpcomingCovered = publicSiteData(withCoverage(europeUpcoming, coverage.items), asOfLabel(europeUpcoming.generated));
 
   const allSites = [...usCovered.sites, ...europeCovered.sites].filter((s) => s.siteClass === "SfB");
 
@@ -35,6 +42,7 @@ export default async function Page() {
         creator: { "@type": "Organization", name: "EVwire", url: "https://evwire.com" },
         url: "https://sfb.evwire.com",
         isAccessibleForFree: true,
+        dateModified: (us.generated ?? "").slice(0, 10),
       },
       {
         "@type": "ItemList",
@@ -65,14 +73,13 @@ export default async function Page() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <RegionApp
         us={usCovered}
         europe={europeCovered}
         usUpcoming={usUpcomingCovered}
         europeUpcoming={europeUpcomingCovered}
         feed={feed}
-        changes={latestChanges as unknown as LatestChanges}
+        changes={publicChanges(latestChanges as unknown as LatestChanges)}
         coverageNote={{
           source: coverage.source,
           asOf: coverage.asOf,
@@ -80,6 +87,7 @@ export default async function Page() {
           tagUrl: coverage.tagUrl,
         }}
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );
 }

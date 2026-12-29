@@ -5,8 +5,6 @@ import { US_STATES } from "@/lib/us-states.generated";
 import { OpTop, OpFoot, Avatar } from "@/components/profiles/OpChrome";
 import OperatorIndex, { type IxRow } from "@/components/profiles/OperatorIndex";
 
-export const revalidate = 300;
-
 export async function generateMetadata(): Promise<Metadata> {
   const d = await getDashData();
   const all = getProfiles(d);
@@ -14,7 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const sites = t.reduce((a, p) => a + p.facts!.sites, 0);
   const title = `Supercharger for Business operators: ${t.length} operators, ${sites} open sites`;
   const description = `Every operator on Tesla's map of customer-owned Superchargers, in the US and Europe, with their sites, stalls and prices (Source: Tesla), and the EVwire stories about ${all.filter((p) => p.stories.length).length} of them.`;
-  return { title, description, alternates: { canonical: `${SITE}/operators` }, openGraph: { title, description, url: `${SITE}/operators` }, twitter: { title, description } };
+  return {
+    title,
+    description,
+    alternates: { canonical: `${SITE}/operators` },
+    openGraph: { title, description, url: `${SITE}/operators` },
+    twitter: { card: "summary_large_image", site: "@TheEVuniverse", title, description },
+  };
 }
 
 export default async function Page() {
@@ -47,7 +51,7 @@ export default async function Page() {
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "CollectionPage", "@id": `${SITE}/operators`, url: `${SITE}/operators`, name: "Supercharger for Business operators", isPartOf: { "@id": `${SITE}/#website` } },
+      { "@type": "CollectionPage", "@id": `${SITE}/operators`, url: `${SITE}/operators`, name: "Supercharger for Business operators", isPartOf: { "@id": `${SITE}/#website` }, dateModified: d.asOfIso.us },
       { "@type": "ItemList", numberOfItems: all.length, itemListElement: all.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: `${SITE}/operators/${p.slug}` })) },
       {
         "@type": "BreadcrumbList",
@@ -60,7 +64,6 @@ export default async function Page() {
   };
   return (
     <div className="w-wrap">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <OpTop here="operators" />
       <main>
         <OperatorIndex
@@ -72,6 +75,7 @@ export default async function Page() {
         />
       </main>
       <OpFoot asOf={d.asOf.us} stories={false} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
     </div>
   );
 }

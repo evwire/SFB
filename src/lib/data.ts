@@ -391,7 +391,7 @@ async function fetchAirtableSites(): Promise<Site[] | null> {
       if (offset) url.searchParams.set("offset", offset);
       const res = await fetch(url.toString(), {
         headers: { Authorization: `Bearer ${token}` },
-        next: { revalidate: 300 },
+        cache: "force-cache",
       });
       if (!res.ok) {
         console.error(`Airtable responded ${res.status}. Falling back to Tesla-verified data.`);

@@ -5,8 +5,6 @@ import { buildSizeOverview } from "@/lib/site-size";
 import SiteSizeOverview from "@/components/SiteSizeOverview";
 import ThemeToggle from "@/components/ThemeToggle";
 
-export const revalidate = 300;
-
 export const metadata: Metadata = {
   title: "Site size: who builds 4, 6, 8+ stall Superchargers",
   description:
@@ -107,10 +105,7 @@ export default async function SizePage() {
           </a>
           <p>
             Source: Tesla. Spotted a mismatch?{" "}
-            <a
-              className="link"
-              href="mailto:jaan@evuniverse.io?subject=Supercharger%20for%20Business%20site%20size"
-            >
+            <a className="link" href="https://x.com/TheEVuniverse" target="_blank" rel="noopener">
               Tell us
             </a>
             .

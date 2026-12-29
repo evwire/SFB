@@ -107,6 +107,8 @@ export type Site = {
   tariffNote: string | null;
   /** Shown on To Verify cards instead of the supercharge.info sentence. Null uses that sentence. */
   sourceNote: string | null;
+  /** Reader-facing source sentence, filled only on the public payload. */
+  source?: string;
   /** Fields the source article did not state. Surfaced in the UI so gaps read as gaps. */
   unstated: string[];
   notes: string | null;
@@ -117,6 +119,13 @@ export type Site = {
   /** EVwire articles that cover this Find Us site (matched, never invented). */
   articles?: FeedItem[];
 };
+
+/** Site payload after the server allowlist. Internal grading fields are omitted. */
+export type PublicSite = Omit<Site, "verification" | "evidenceGrade" | "sourceNote" | "notes" | "unstated" | "publish"> & {
+  source: string;
+};
+
+export type PublicSiteData = Omit<SiteData, "sites"> & { sites: PublicSite[] };
 
 export type Aggregate = {
   slug: string;
@@ -275,6 +284,14 @@ export type ChangeItem = {
 
 export type LatestChanges = {
   _meta: { generated: string; from: string | null; to: string | null; counts: Record<string, number> };
+  items: ChangeItem[];
+  removed: ChangeItem[];
+};
+
+/** Change feed without the internal _meta block. */
+export type PublicChanges = {
+  from: string | null;
+  to: string | null;
   items: ChangeItem[];
   removed: ChangeItem[];
 };

@@ -10,16 +10,16 @@ import NewSinceFeed, { fmtDay } from "@/components/NewSinceFeed";
 import { US_STATES, VIEW_W, VIEW_H } from "@/lib/us-states.generated";
 import { EUROPE_COUNTRIES, EU_VIEW_W, EU_VIEW_H } from "@/lib/europe-countries.generated";
 import { fmtDate, fmtNum } from "@/lib/style";
-import type { ChangeItem, FeedItem, LatestChanges, Region, SiteData, SitePhase } from "@/lib/types";
+import type { ChangeItem, FeedItem, PublicChanges, PublicSiteData, Region, SitePhase } from "@/lib/types";
 
 type Props = {
-  us: SiteData;
-  europe: SiteData;
-  usUpcoming: SiteData;
-  europeUpcoming: SiteData;
+  us: PublicSiteData;
+  europe: PublicSiteData;
+  usUpcoming: PublicSiteData;
+  europeUpcoming: PublicSiteData;
   feed: { items: FeedItem[]; source: string; asOf: string };
   coverageNote?: { source: string; asOf: string; tagCount: number; tagUrl: string };
-  changes?: LatestChanges;
+  changes?: PublicChanges;
 };
 
 function pulledLabel(generated: string) {
@@ -50,7 +50,7 @@ export default function RegionApp({ us, europe, usUpcoming, europeUpcoming, feed
 
   // Sites new in the latest Tesla diff (opened, new, back on the list, new upcoming).
   const newIds = useMemo(() => new Set((changes?.items ?? []).map((i) => i.id)), [changes]);
-  const newSince = changes?._meta?.from ? fmtDay(changes._meta.from) : null;
+  const newSince = changes?.from ? fmtDay(changes.from) : null;
   const nameOf = useMemo(() => {
     const all = new Map<string, string>();
     for (const d of [us, europe, usUpcoming, europeUpcoming]) for (const s of d.sites) all.set(s.slug, s.name);
@@ -450,10 +450,7 @@ export default function RegionApp({ us, europe, usUpcoming, europeUpcoming, feed
             {isTesla ? (
               <>
                 Source: Tesla. Spotted a mismatch?{" "}
-                <a
-                  className="link"
-                  href="mailto:jaan@evuniverse.io?subject=Supercharger%20for%20Business%20map"
-                >
+                <a className="link" href="https://x.com/TheEVuniverse" target="_blank" rel="noopener">
                   Tell us
                 </a>
                 .
@@ -462,10 +459,7 @@ export default function RegionApp({ us, europe, usUpcoming, europeUpcoming, feed
               <>
                 Built from EVwire&rsquo;s own reporting. Every record links to the story it came
                 from. Spotted a site we have missed?{" "}
-                <a
-                  className="link"
-                  href="mailto:jaan@evuniverse.io?subject=Supercharger%20for%20Business%20map"
-                >
+                <a className="link" href="https://x.com/TheEVuniverse" target="_blank" rel="noopener">
                   Tell us
                 </a>
                 .
