@@ -17,6 +17,16 @@ export function readerSource(s: SourceBits, teslaAsOf: string): string {
   if (/US DOE AFDC 473162, 21 Dec 2026/.test(note)) {
     return "Source: US Department of Energy charger registry, 21 Dec 2026";
   }
+  const teslaThenAfdc = note.match(
+    /Tesla post (\d{1,2} [A-Z][a-z]{2} \d{4}); US DOE AFDC \d+, (\d{1,2} [A-Z][a-z]{2} \d{4})/
+  );
+  if (teslaThenAfdc) {
+    return `Source: Tesla, ${teslaThenAfdc[1]}. Address and host from the US Department of Energy charger registry, ${teslaThenAfdc[2]}`;
+  }
+  const afdcDated = note.match(/US DOE AFDC \d+, (\d{1,2} [A-Z][a-z]{2} \d{4})/);
+  if (afdcDated) {
+    return `Source: US Department of Energy charger registry, ${afdcDated[1]}`;
+  }
   if (/AFDC|Department of Energy/i.test(note)) {
     return "Source: US Department of Energy charger registry, 15 Dec 2026";
   }
